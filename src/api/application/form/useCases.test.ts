@@ -60,7 +60,7 @@ describe('getFormPage', () => {
     const page = await getFormPage(deps(), { formId: 'diag2026', scope: platform, now: T0 });
     expect(page.status).toBe('open');
     if (page.status !== 'open') return;
-    expect(page.question.id).toBe('q_nome');
+    expect(page.question.id).toBe('q_nome01');
     expect(page.brand.name).toBe('Presencia');
     expect(codec.readTicket(page.ticket, 'diag2026', T0)?.renderedAt).toBe(T0);
     expect(page.notice).toBeUndefined();
@@ -68,11 +68,11 @@ describe('getFormPage', () => {
 
   it('retoma na pergunta da sessão e mostra erro e valor do flash', async () => {
     const d = deps();
-    const first = await answer(d, undefined, 'q_nome', 'Ana');
-    const second = await answer(d, first.kind === 'continue' ? first.token : '', 'q_email', 'ana@');
+    const first = await answer(d, undefined, 'q_nome01', 'Ana');
+    const second = await answer(d, first.kind === 'continue' ? first.token : '', 'q_email1', 'ana@');
     const token = second.kind === 'continue' ? second.token : '';
     const page = await getFormPage(d, { formId: 'diag2026', scope: platform, token, now: T0 + 60_000 });
-    expect(page.status === 'open' && page.question).toMatchObject({ id: 'q_email', value: 'ana@', canGoBack: true });
+    expect(page.status === 'open' && page.question).toMatchObject({ id: 'q_email1', value: 'ana@', canGoBack: true });
     expect(page.status === 'open' && page.question.error).toContain('e-mail');
   });
 
@@ -103,45 +103,45 @@ describe('getFormPage', () => {
 
 describe('answerQuestion', () => {
   it('valida no servidor e avança', async () => {
-    const out = await answer(deps(), undefined, 'q_nome', '  Ana ');
+    const out = await answer(deps(), undefined, 'q_nome01', '  Ana ');
     expect(out.kind).toBe('continue');
     const s = session(out.kind === 'continue' ? out.token : '');
-    expect(s).toMatchObject({ currentIndex: 1, answers: { q_nome: 'Ana' } });
+    expect(s).toMatchObject({ currentIndex: 1, answers: { q_nome01: 'Ana' } });
   });
 
   it('resposta inválida não avança e grava o erro no flash', async () => {
-    const out = await answer(deps(), undefined, 'q_nome', '');
+    const out = await answer(deps(), undefined, 'q_nome01', '');
     const s = session(out.kind === 'continue' ? out.token : '');
     expect(s.currentIndex).toBe(0);
-    expect(s.flash).toEqual({ questionId: 'q_nome', value: '', error: 'Esta pergunta é obrigatória.' });
+    expect(s.flash).toEqual({ questionId: 'q_nome01', value: '', error: 'Esta pergunta é obrigatória.' });
   });
 
   it('id de pergunta que não é a atual (clique duplo ou duas abas) não aplica nem avança', async () => {
     const d = deps();
-    const first = await answer(d, undefined, 'q_nome', 'Ana');
+    const first = await answer(d, undefined, 'q_nome01', 'Ana');
     const token = first.kind === 'continue' ? first.token : '';
-    const repeat = await answer(d, token, 'q_nome', 'Outra');
+    const repeat = await answer(d, token, 'q_nome01', 'Outra');
     const s = session(repeat.kind === 'continue' ? repeat.token : '');
-    expect(s).toMatchObject({ currentIndex: 1, answers: { q_nome: 'Ana' } });
+    expect(s).toMatchObject({ currentIndex: 1, answers: { q_nome01: 'Ana' } });
     expect(s.flash).toBeUndefined();
   });
 
   it('não dá para pular pergunta obrigatória mandando o id de uma pergunta à frente', async () => {
-    const out = await answer(deps(), undefined, 'q_lgpd', 'on');
+    const out = await answer(deps(), undefined, 'q_lgpd01', 'on');
     const s = session(out.kind === 'continue' ? out.token : '');
     expect(s).toMatchObject({ currentIndex: 0, answers: {} });
   });
 
   it('token adulterado ou de versão antiga recomeça com aviso e não aplica a resposta', async () => {
-    const out = await answer(deps(), 'lixo', 'q_nome', 'Ana');
+    const out = await answer(deps(), 'lixo', 'q_nome01', 'Ana');
     expect(session(out.kind === 'continue' ? out.token : '')).toMatchObject({
       currentIndex: 0,
       answers: {},
-      flash: { questionId: 'q_nome', notice: RESTART_NOTICE },
+      flash: { questionId: 'q_nome01', notice: RESTART_NOTICE },
     });
-    const v1 = await answer(deps(), undefined, 'q_nome', 'Ana');
+    const v1 = await answer(deps(), undefined, 'q_nome01', 'Ana');
     const bumped = deps((f) => ({ ...f, version: 2 }));
-    const out2 = await answer(bumped, v1.kind === 'continue' ? v1.token : '', 'q_email', 'ana@empresa.com');
+    const out2 = await answer(bumped, v1.kind === 'continue' ? v1.token : '', 'q_email1', 'ana@empresa.com');
     expect(session(out2.kind === 'continue' ? out2.token : '')).toMatchObject({ formVersion: 2, currentIndex: 0 });
   });
 
@@ -170,7 +170,7 @@ describe('answerQuestion', () => {
 
   it('última pergunta envia, revalidando tudo, com nonce', async () => {
     const d = deps(oneQuestion);
-    const out = await answer(d, undefined, 'q_nome', 'Ana', {
+    const out = await answer(d, undefined, 'q_nome01', 'Ana', {
       userAgent: 'UA',
       utm: { utm_source: 'ig' },
       referrer: 'https://ig.com',
@@ -181,7 +181,7 @@ describe('answerQuestion', () => {
       formId: 'diag2026',
       tenantId: 'tenant-presencia',
       formVersion: 1,
-      answers: { q_nome: 'Ana' },
+      answers: { q_nome01: 'Ana' },
       meta: { userAgent: 'UA', utm: { utm_source: 'ig' }, referrer: 'https://ig.com' },
     });
     expect(saved.nonce).toBeTruthy();
@@ -189,10 +189,10 @@ describe('answerQuestion', () => {
 
   it('formulário de uma pergunta conta o tempo mínimo desde a renderização (ticket)', async () => {
     const d = deps(oneQuestion);
-    const quick = await answer(d, undefined, 'q_nome', 'Ana', { ticket: codec.issueTicket('diag2026', T0 + 59_000) });
+    const quick = await answer(d, undefined, 'q_nome01', 'Ana', { ticket: codec.issueTicket('diag2026', T0 + 59_000) });
     expect(quick).toEqual({ kind: 'done' });
     expect(mockSubmissions().size).toBe(0);
-    const fine = await answer(d, undefined, 'q_nome', 'Ana', { ticket: codec.issueTicket('diag2026', T0 + 50_000) });
+    const fine = await answer(d, undefined, 'q_nome01', 'Ana', { ticket: codec.issueTicket('diag2026', T0 + 50_000) });
     expect(fine).toEqual({ kind: 'done' });
     expect(mockSubmissions().size).toBe(1);
   });
@@ -200,49 +200,49 @@ describe('answerQuestion', () => {
   it('o mesmo ticket reaproveitado em sessões novas não gera envio duplicado', async () => {
     const d = deps(oneQuestion);
     const ticket = codec.issueTicket('diag2026', T0);
-    expect(await answer(d, undefined, 'q_nome', 'Ana', { ticket })).toEqual({ kind: 'done' });
-    expect(await answer(d, undefined, 'q_nome', 'Bia', { ticket })).toEqual({ kind: 'done' });
+    expect(await answer(d, undefined, 'q_nome01', 'Ana', { ticket })).toEqual({ kind: 'done' });
+    expect(await answer(d, undefined, 'q_nome01', 'Bia', { ticket })).toEqual({ kind: 'done' });
     expect(mockSubmissions().size).toBe(1);
   });
 
   it('campo-armadilha preenchido finge sucesso e não grava', async () => {
-    const out = await answer(deps(oneQuestion), undefined, 'q_nome', 'Ana', { honeypot: 'http://spam' });
+    const out = await answer(deps(oneQuestion), undefined, 'q_nome01', 'Ana', { honeypot: 'http://spam' });
     expect(out).toEqual({ kind: 'done' });
     expect(mockSubmissions().size).toBe(0);
   });
 
   it('reenvio com o mesmo token não duplica', async () => {
     const d = deps((f) => ({ ...f, questions: [f.questions[0], f.questions[f.questions.length - 1]] }));
-    const first = await answer(d, undefined, 'q_nome', 'Ana');
+    const first = await answer(d, undefined, 'q_nome01', 'Ana');
     const token = first.kind === 'continue' ? first.token : '';
-    await answer(d, token, 'q_lgpd', 'on');
-    await answer(d, token, 'q_lgpd', 'on');
+    await answer(d, token, 'q_lgpd01', 'on');
+    await answer(d, token, 'q_lgpd01', 'on');
     expect(mockSubmissions().size).toBe(1);
   });
 
   it('erros de validação na última pergunta não travam o envio', async () => {
     const d = deps((f) => ({ ...f, questions: [f.questions[0], f.questions[f.questions.length - 1]] }));
-    const first = await answer(d, undefined, 'q_nome', 'Ana');
+    const first = await answer(d, undefined, 'q_nome01', 'Ana');
     let token = first.kind === 'continue' ? first.token : '';
     for (let i = 0; i < 6; i++) {
-      const out = await answer(d, token, 'q_lgpd', '');
+      const out = await answer(d, token, 'q_lgpd01', '');
       token = out.kind === 'continue' ? out.token : token;
     }
-    expect(await answer(d, token, 'q_lgpd', 'on')).toEqual({ kind: 'done' });
+    expect(await answer(d, token, 'q_lgpd01', 'on')).toEqual({ kind: 'done' });
     expect(mockSubmissions().size).toBe(1);
   });
 
   it('sem ticket válido não finge sucesso: pede confirmação e grava no reenvio', async () => {
     const d = deps(oneQuestion);
-    const out = await answer(d, undefined, 'q_nome', 'Ana', { ticket: undefined });
+    const out = await answer(d, undefined, 'q_nome01', 'Ana', { ticket: undefined });
     expect(out.kind).toBe('continue');
     const token = out.kind === 'continue' ? out.token : '';
     expect(session(token)).toMatchObject({
-      answers: { q_nome: 'Ana' },
-      flash: { questionId: 'q_nome', notice: CONFIRM_NOTICE },
+      answers: { q_nome01: 'Ana' },
+      flash: { questionId: 'q_nome01', notice: CONFIRM_NOTICE },
     });
     expect(mockSubmissions().size).toBe(0);
-    const again = await answer(d, token, 'q_nome', 'Ana', { now: T0 + 65_000 });
+    const again = await answer(d, token, 'q_nome01', 'Ana', { now: T0 + 65_000 });
     expect(again).toEqual({ kind: 'done' });
     expect(mockSubmissions().size).toBe(1);
   });
@@ -276,7 +276,7 @@ describe('bordas do envio', () => {
 
   it('formulário fechado durante o preenchimento devolve closed em vez de não encontrado', async () => {
     const d = deps((f) => ({ ...f, status: 'closed' }));
-    expect(await answer(d, undefined, 'q_nome', 'Ana')).toEqual({ kind: 'closed' });
+    expect(await answer(d, undefined, 'q_nome01', 'Ana')).toEqual({ kind: 'closed' });
     expect(await goBack(d, { formId: 'diag2026', scope: platform, now: T0 })).toEqual({ kind: 'closed' });
   });
 
@@ -293,7 +293,7 @@ describe('bordas do envio', () => {
 describe('goBack e getEnding', () => {
   it('voltar preserva a resposta anterior', async () => {
     const d = deps();
-    const first = await answer(d, undefined, 'q_nome', 'Ana');
+    const first = await answer(d, undefined, 'q_nome01', 'Ana');
     const back = await goBack(d, {
       formId: 'diag2026',
       scope: platform,
@@ -302,7 +302,7 @@ describe('goBack e getEnding', () => {
     });
     const token = back.kind === 'continue' ? back.token : '';
     const page = await getFormPage(d, { formId: 'diag2026', scope: platform, token, now: T0 + 60_000 });
-    expect(page.status === 'open' && page.question).toMatchObject({ id: 'q_nome', value: 'Ana' });
+    expect(page.status === 'open' && page.question).toMatchObject({ id: 'q_nome01', value: 'Ana' });
   });
 
   it('getEnding devolve a tela final', async () => {
