@@ -6,6 +6,7 @@ import { answerQuestion } from './answerQuestion';
 import { CONFIRM_NOTICE, RESTART_NOTICE, TOO_LONG_MESSAGE, TOO_MANY_ATTEMPTS_MESSAGE, type FormDeps } from './common';
 import { getEnding } from './getEnding';
 import { getFormPage } from './getFormPage';
+import { getFormShare } from './getFormShare';
 import { goBack } from './goBack';
 
 const codec = new FormSessionCodec(Buffer.alloc(32, 3));
@@ -307,5 +308,23 @@ describe('goBack e getEnding', () => {
   it('getEnding devolve a tela final', async () => {
     const out = await getEnding(deps(), { formId: 'diag2026', scope: platform });
     expect(out.ending.title).toBe('Recebemos suas respostas!');
+  });
+});
+
+describe('getFormShare', () => {
+  it('marca e textos de abertura para a prévia de compartilhamento', async () => {
+    const out = await getFormShare(deps(), { formId: 'diag2026', scope: platform });
+    expect(out.brand.name).toBe('Presencia');
+    expect(out.brand.logoOnDark?.url).toBe('/brand/presencia-logo-white.png');
+    expect(out.intro.title).toBeTruthy();
+  });
+
+  it('formulário de outro tenant ou inexistente: not-found', async () => {
+    await expect(
+      getFormShare(deps(), { formId: 'diag2026', scope: { mode: 'tenant', tenantId: 'tenant-demo' } }),
+    ).rejects.toBeInstanceOf(FormNotFoundError);
+    await expect(getFormShare(deps(), { formId: 'zzzz9999', scope: platform })).rejects.toBeInstanceOf(
+      FormNotFoundError,
+    );
   });
 });
