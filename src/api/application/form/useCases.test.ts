@@ -1,0 +1,247 @@
+import type { Form } from '@/api/domain/form/Form';
+import { FormNotFoundError } from '@/api/domain/form/errors';
+import { MockFormRepository, mockSubmissions } from '@/api/infrastructure/repositories/mock/MockFormRepository';
+import { FormSessionCodec } from '@/api/infrastructure/session/FormSessionCodec';
+import { answerQuestion } from './answerQuestion';
+import { RESTART_NOTICE, TOO_LONG_MESSAGE, TOO_MANY_ATTEMPTS_MESSAGE, type FormDeps } from './common';
+import { getEnding } from './getEnding';
+import { getFormPage } from './getFormPage';
+import { goBack } from './goBack';
+
+const codec = new FormSessionCodec(Buffer.alloc(32, 3));
+const platform = { mode: 'platform' as const };
+const T0 = 1_790_000_000_000;
+
+class TestRepo extends MockFormRepository {
+  constructor(private readonly override?: (form: Form) => Form) {
+    super();
+  }
+  async findById(id: string) {
+    const form = await super.findById(id);
+    return form && this.override ? this.override(form) : form;
+  }
+}
+
+function deps(override?: (form: Form) => Form): FormDeps {
+  return { repo: new TestRepo(override), codec };
+}
+
+const oneQuestion = (form: Form): Form => ({ ...form, questions: [form.questions[0]] });
+
+async function answer(
+  d: FormDeps,
+  token: string | undefined,
+  questionId: string,
+  raw: string | string[] | undefined,
+  extra = {},
+) {
+  return answerQuestion(d, {
+    formId: 'diag2026',
+    scope: platform,
+    token,
+    questionId,
+    raw,
+    honeypot: '',
+    ticket: codec.issueTicket('diag2026', T0),
+    now: T0 + 60_000,
+    ...extra,
+  });
+}
+
+function session(token: string) {
+  return codec.decode(token, 'diag2026', T0 + 60_000)!;
+}
+
+beforeEach(() => mockSubmissions().clear());
+
+describe('getFormPage', () => {
+  it('sem sessão mostra a primeira pergunta e emite ticket', async () => {
+    const page = await getFormPage(deps(), { formId: 'diag2026', scope: platform, now: T0 });
+    expect(page.status).toBe('open');
+    if (page.status !== 'open') return;
+    expect(page.question.id).toBe('q_nome');
+    expect(page.brand.name).toBe('Presencia');
+    expect(codec.readTicket(page.ticket, 'diag2026', T0)).toBe(T0);
+    expect(page.notice).toBeUndefined();
+  });
+
+  it('retoma na pergunta da sessão e mostra erro e valor do flash', async () => {
+    const d = deps();
+    const first = await answer(d, undefined, 'q_nome', 'Ana');
+    const second = await answer(d, first.kind === 'continue' ? first.token : '', 'q_email', 'ana@');
+    const token = second.kind === 'continue' ? second.token : '';
+    const page = await getFormPage(d, { formId: 'diag2026', scope: platform, token, now: T0 + 60_000 });
+    expect(page.status === 'open' && page.question).toMatchObject({ id: 'q_email', value: 'ana@', canGoBack: true });
+    expect(page.status === 'open' && page.question.error).toContain('e-mail');
+  });
+
+  it('token inválido recomeça com aviso', async () => {
+    const page = await getFormPage(deps(), { formId: 'diag2026', scope: platform, token: 'lixo', now: T0 });
+    expect(page.status === 'open' && page.notice).toBe(RESTART_NOTICE);
+  });
+
+  it('closed mostra aviso; draft, outro tenant e host desconhecido dão not-found', async () => {
+    expect((await getFormPage(deps(), { formId: 'fech2026', scope: platform, now: T0 })).status).toBe('closed');
+    await expect(
+      getFormPage(
+        deps((f) => ({ ...f, status: 'draft' })),
+        { formId: 'diag2026', scope: platform, now: T0 },
+      ),
+    ).rejects.toBeInstanceOf(FormNotFoundError);
+    await expect(
+      getFormPage(deps(), { formId: 'diag2026', scope: { mode: 'tenant', tenantId: 'tenant-demo' }, now: T0 }),
+    ).rejects.toBeInstanceOf(FormNotFoundError);
+    await expect(
+      getFormPage(deps(), { formId: 'diag2026', scope: { mode: 'unknown' }, now: T0 }),
+    ).rejects.toBeInstanceOf(FormNotFoundError);
+    await expect(getFormPage(deps(), { formId: 'naoexis1', scope: platform, now: T0 })).rejects.toBeInstanceOf(
+      FormNotFoundError,
+    );
+  });
+});
+
+describe('answerQuestion', () => {
+  it('valida no servidor e avança', async () => {
+    const out = await answer(deps(), undefined, 'q_nome', '  Ana ');
+    expect(out.kind).toBe('continue');
+    const s = session(out.kind === 'continue' ? out.token : '');
+    expect(s).toMatchObject({ currentIndex: 1, answers: { q_nome: 'Ana' } });
+  });
+
+  it('resposta inválida não avança e grava o erro no flash', async () => {
+    const out = await answer(deps(), undefined, 'q_nome', '');
+    const s = session(out.kind === 'continue' ? out.token : '');
+    expect(s.currentIndex).toBe(0);
+    expect(s.flash).toEqual({ questionId: 'q_nome', value: '', error: 'Esta pergunta é obrigatória.' });
+  });
+
+  it('id de pergunta que não é a atual (clique duplo ou duas abas) não aplica nem avança', async () => {
+    const d = deps();
+    const first = await answer(d, undefined, 'q_nome', 'Ana');
+    const token = first.kind === 'continue' ? first.token : '';
+    const repeat = await answer(d, token, 'q_nome', 'Outra');
+    const s = session(repeat.kind === 'continue' ? repeat.token : '');
+    expect(s).toMatchObject({ currentIndex: 1, answers: { q_nome: 'Ana' } });
+    expect(s.flash).toBeUndefined();
+  });
+
+  it('não dá para pular pergunta obrigatória mandando o id de uma pergunta à frente', async () => {
+    const out = await answer(deps(), undefined, 'q_lgpd', 'on');
+    const s = session(out.kind === 'continue' ? out.token : '');
+    expect(s).toMatchObject({ currentIndex: 0, answers: {} });
+  });
+
+  it('token adulterado ou de versão antiga recomeça com aviso e não aplica a resposta', async () => {
+    const out = await answer(deps(), 'lixo', 'q_nome', 'Ana');
+    expect(session(out.kind === 'continue' ? out.token : '')).toMatchObject({
+      currentIndex: 0,
+      answers: {},
+      flash: { questionId: 'q_nome', notice: RESTART_NOTICE },
+    });
+    const v1 = await answer(deps(), undefined, 'q_nome', 'Ana');
+    const bumped = deps((f) => ({ ...f, version: 2 }));
+    const out2 = await answer(bumped, v1.kind === 'continue' ? v1.token : '', 'q_email', 'ana@empresa.com');
+    expect(session(out2.kind === 'continue' ? out2.token : '')).toMatchObject({ formVersion: 2, currentIndex: 0 });
+  });
+
+  it('estouro do cookie mantém a sessão com mensagem de resposta longa', async () => {
+    const d = deps((f) => ({
+      ...f,
+      questions: Array.from({ length: 5 }, (_, i) => ({
+        id: `q${i}`,
+        type: 'input' as const,
+        format: 'long_text' as const,
+        title: 't',
+        required: true,
+      })),
+    }));
+    let token: string | undefined;
+    let s = undefined as ReturnType<typeof session> | undefined;
+    for (let i = 0; i < 4; i++) {
+      const out = await answer(d, token, `q${i}`, 'ç'.repeat(1000));
+      token = out.kind === 'continue' ? out.token : token;
+      s = session(token!);
+      if (s.flash?.error) break;
+    }
+    expect(s!.flash?.error).toBe(TOO_LONG_MESSAGE);
+    expect(Object.keys(s!.answers).length).toBe(s!.currentIndex);
+  });
+
+  it('última pergunta envia, revalidando tudo, com nonce', async () => {
+    const d = deps(oneQuestion);
+    const out = await answer(d, undefined, 'q_nome', 'Ana', {
+      userAgent: 'UA',
+      utm: { utm_source: 'ig' },
+      referrer: 'https://ig.com',
+    });
+    expect(out).toEqual({ kind: 'done' });
+    const [saved] = [...mockSubmissions().values()];
+    expect(saved).toMatchObject({
+      formId: 'diag2026',
+      tenantId: 'tenant-presencia',
+      formVersion: 1,
+      answers: { q_nome: 'Ana' },
+      meta: { userAgent: 'UA', utm: { utm_source: 'ig' }, referrer: 'https://ig.com' },
+    });
+    expect(saved.nonce).toBeTruthy();
+  });
+
+  it('formulário de uma pergunta conta o tempo mínimo desde a renderização (ticket)', async () => {
+    const d = deps(oneQuestion);
+    const quick = await answer(d, undefined, 'q_nome', 'Ana', { ticket: codec.issueTicket('diag2026', T0 + 59_000) });
+    expect(quick).toEqual({ kind: 'done' });
+    expect(mockSubmissions().size).toBe(0);
+    const fine = await answer(d, undefined, 'q_nome', 'Ana', { ticket: codec.issueTicket('diag2026', T0 + 50_000) });
+    expect(fine).toEqual({ kind: 'done' });
+    expect(mockSubmissions().size).toBe(1);
+  });
+
+  it('campo-armadilha preenchido finge sucesso e não grava', async () => {
+    const out = await answer(deps(oneQuestion), undefined, 'q_nome', 'Ana', { honeypot: 'http://spam' });
+    expect(out).toEqual({ kind: 'done' });
+    expect(mockSubmissions().size).toBe(0);
+  });
+
+  it('reenvio com o mesmo token não duplica', async () => {
+    const d = deps((f) => ({ ...f, questions: [f.questions[0], f.questions[f.questions.length - 1]] }));
+    const first = await answer(d, undefined, 'q_nome', 'Ana');
+    const token = first.kind === 'continue' ? first.token : '';
+    await answer(d, token, 'q_lgpd', 'on');
+    await answer(d, token, 'q_lgpd', 'on');
+    expect(mockSubmissions().size).toBe(1);
+  });
+
+  it('mais de 5 tentativas de envio bloqueia', async () => {
+    const d = deps((f) => ({ ...f, questions: [f.questions[0], f.questions[f.questions.length - 1]] }));
+    const first = await answer(d, undefined, 'q_nome', 'Ana');
+    let token = first.kind === 'continue' ? first.token : '';
+    for (let i = 0; i < 5; i++) {
+      const out = await answer(d, token, 'q_lgpd', '');
+      token = out.kind === 'continue' ? out.token : token;
+    }
+    const out = await answer(d, token, 'q_lgpd', 'on');
+    expect(session(out.kind === 'continue' ? out.token : '').flash?.error).toBe(TOO_MANY_ATTEMPTS_MESSAGE);
+    expect(mockSubmissions().size).toBe(0);
+  });
+});
+
+describe('goBack e getEnding', () => {
+  it('voltar preserva a resposta anterior', async () => {
+    const d = deps();
+    const first = await answer(d, undefined, 'q_nome', 'Ana');
+    const back = await goBack(d, {
+      formId: 'diag2026',
+      scope: platform,
+      token: first.kind === 'continue' ? first.token : '',
+      now: T0 + 60_000,
+    });
+    const token = back.kind === 'continue' ? back.token : '';
+    const page = await getFormPage(d, { formId: 'diag2026', scope: platform, token, now: T0 + 60_000 });
+    expect(page.status === 'open' && page.question).toMatchObject({ id: 'q_nome', value: 'Ana' });
+  });
+
+  it('getEnding devolve a tela final', async () => {
+    const out = await getEnding(deps(), { formId: 'diag2026', scope: platform });
+    expect(out.ending.title).toBe('Recebemos suas respostas!');
+  });
+});
