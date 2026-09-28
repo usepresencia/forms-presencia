@@ -74,3 +74,10 @@ export async function answerQuestionAction(formId: string, formData: FormData): 
 export async function goBackAction(formId: string): Promise<void> {
   await runStep(formId, (ctx) => goBack(ctx.deps, { formId, scope: ctx.scope, token: ctx.token, now: Date.now() }));
 }
+
+/** Botão da tela de obrigado: descarta a sessão e recomeça o formulário do início. */
+export async function restartFormAction(formId: string): Promise<void> {
+  if (!isValidFormId(formId)) notFound();
+  (await cookies()).delete({ name: sessionCookieName(formId), path: `/${formId}` });
+  redirect(`/${formId}`);
+}

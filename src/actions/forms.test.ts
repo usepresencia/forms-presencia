@@ -29,7 +29,7 @@ vi.mock('@/api/application/form/answerQuestion', () => ({ answerQuestion: (...a:
 vi.mock('@/api/application/form/goBack', () => ({ goBack: vi.fn(async () => ({ kind: 'continue', token: 'tk' })) }));
 
 import { FormNotFoundError } from '@/api/domain/form/errors';
-import { answerQuestionAction, goBackAction } from './forms';
+import { answerQuestionAction, goBackAction, restartFormAction } from './forms';
 
 process.env.FORMS_SESSION_SECRET = Buffer.alloc(32, 9).toString('base64');
 
@@ -130,5 +130,20 @@ describe('goBackAction', () => {
     const error = await run(() => goBackAction('diag2026'));
     expect(error.url).toBe('/diag2026');
     expect(cookieStore.set).toHaveBeenCalledWith('fs_diag2026', 'tk', expect.objectContaining({ path: '/diag2026' }));
+  });
+});
+
+describe('restartFormAction', () => {
+  it('apaga o cookie da sessão e volta para a primeira pergunta', async () => {
+    const error = await run(() => restartFormAction('diag2026'));
+    expect(cookieStore.delete).toHaveBeenCalledWith({ name: 'fs_diag2026', path: '/diag2026' });
+    expect(cookieStore.set).not.toHaveBeenCalled();
+    expect(error.url).toBe('/diag2026');
+  });
+
+  it('id inválido dá not-found sem mexer em cookie', async () => {
+    const error = await run(() => restartFormAction('../x'));
+    expect(error.notFound).toBe(true);
+    expect(cookieStore.delete).not.toHaveBeenCalled();
   });
 });

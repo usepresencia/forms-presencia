@@ -6,6 +6,7 @@ import { FormNotFoundError } from '@/api/domain/form/errors';
 import { RepositoryFactory } from '@/api/infrastructure/repositories/RepositoryFactory';
 import { FormShell } from '@/lib/_components/FormShell';
 import { AutoRedirect } from './_components/AutoRedirect';
+import { RestartButton } from './_components/RestartButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,6 +30,7 @@ export default async function ThankYouPage({ params }: { params: Promise<{ formI
         <h2 className="text-foreground text-2xl font-semibold">{data.ending.title}</h2>
         {data.ending.description ? <p className="text-muted-foreground mt-2">{data.ending.description}</p> : null}
         {data.ending.redirectUrl ? <AutoRedirect url={data.ending.redirectUrl} /> : null}
+        <RestartButton formId={formId} />
       </div>
     </FormShell>
   );
