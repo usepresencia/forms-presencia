@@ -1,5 +1,6 @@
 import 'server-only';
 import type { AnswerValue, InputFormat, Question } from '@/api/domain/form/Form';
+import { formatPhoneBR } from '@/api/domain/form/formatPhone';
 import { isHttpsUrl } from '@/api/domain/form/url';
 import { LIMITS, toRawAnswer } from '@/api/domain/form/validation/validateAnswer';
 
@@ -29,13 +30,7 @@ export interface QuestionViewModel {
   isLast: boolean;
 }
 
-export function formatPhoneDisplay(e164: string): string {
-  const digits = e164.replace(/^\+55/, '');
-  const ddd = digits.slice(0, 2);
-  const number = digits.slice(2);
-  const split = number.length === 9 ? 5 : 4;
-  return `(${ddd}) ${number.slice(0, split)}-${number.slice(split)}`;
-}
+export const formatPhoneDisplay = formatPhoneBR;
 
 export function displayValue(question: Question, stored: AnswerValue | undefined): string | string[] | undefined {
   if (question.type === 'input' && question.format === 'phone' && typeof stored === 'string') {

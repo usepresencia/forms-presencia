@@ -3,6 +3,7 @@ import type { Form } from '@/api/domain/form/Form';
 import { MAX_SUBMIT_ATTEMPTS, MIN_FILL_TIME_MS, type FormSession } from '@/api/domain/form/FormSession';
 import type { HostScope } from '@/api/domain/form/HostScope';
 import { SessionTooLargeError } from '@/api/domain/form/errors';
+import { buildSubmissionSnapshot } from '@/api/domain/form/submissionSnapshot';
 import { toRawAnswer, validateAnswer, type RawAnswer } from '@/api/domain/form/validation/validateAnswer';
 import {
   CONFIRM_NOTICE,
@@ -127,6 +128,7 @@ async function submit(
     formVersion: form.version,
     nonce: session.nonce,
     answers: session.answers,
+    ...buildSubmissionSnapshot(form.questions, session.answers),
     submittedAt: new Date(input.now).toISOString(),
     meta: {
       ...(input.userAgent ? { userAgent: input.userAgent.slice(0, 300) } : {}),

@@ -102,6 +102,17 @@ describe('getFormPage', () => {
 });
 
 describe('answerQuestion', () => {
+  it('grava o retrato legível e o contato junto com a resposta', async () => {
+    const d = deps(oneQuestion);
+    const out = await answer(d, undefined, 'q_nome01', 'Ana');
+    expect(out.kind).toBe('done');
+    const saved = [...mockSubmissions().values()].find((s) => s.answers.q_nome01 === 'Ana');
+    expect(saved?.items).toEqual([
+      { questionId: 'q_nome01', title: 'Qual é o seu nome?', type: 'input', display: 'Ana' },
+    ]);
+    expect(saved?.contact).toEqual({ name: 'Ana' });
+  });
+
   it('valida no servidor e avança', async () => {
     const out = await answer(deps(), undefined, 'q_nome01', '  Ana ');
     expect(out.kind).toBe('continue');
