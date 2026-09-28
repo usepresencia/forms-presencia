@@ -1,4 +1,5 @@
 import { ChevronLeft } from 'lucide-react';
+import { PendingOverlay } from './PendingOverlay';
 
 const slotClass = 'mb-2 h-10';
 
@@ -18,6 +19,7 @@ export function BackChevron({ action, label }: { action: () => Promise<void>; la
       >
         <ChevronLeft aria-hidden="true" className="h-6 w-6" />
       </button>
+      <PendingOverlay />
     </form>
   );
 }

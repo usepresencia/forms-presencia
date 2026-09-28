@@ -23,12 +23,14 @@ export default async function ThankYouPage({ params }: { params: Promise<{ formI
   }
   return (
     <FormShell brand={data.brand} intro={data.intro}>
-      <RestartButton formId={formId} variant="icon" />
-      <div className="text-center">
-        <h2 className="text-foreground text-2xl font-semibold">{data.ending.title}</h2>
-        {data.ending.description ? <p className="text-muted-foreground mt-2">{data.ending.description}</p> : null}
-        {data.ending.redirectUrl ? <AutoRedirect url={data.ending.redirectUrl} /> : null}
-        <RestartButton formId={formId} variant="text" />
+      <div className="relative">
+        <RestartButton formId={formId} variant="icon" />
+        <div className="text-center">
+          <h2 className="text-foreground text-2xl font-semibold">{data.ending.title}</h2>
+          {data.ending.description ? <p className="text-muted-foreground mt-2">{data.ending.description}</p> : null}
+          {data.ending.redirectUrl ? <AutoRedirect url={data.ending.redirectUrl} /> : null}
+          <RestartButton formId={formId} variant="text" />
+        </div>
       </div>
     </FormShell>
   );

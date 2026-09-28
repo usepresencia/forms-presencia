@@ -1,5 +1,6 @@
 import { restartFormAction } from '@/actions/forms';
 import { BackChevron } from '@/lib/_components/BackChevron';
+import { PendingOverlay } from '@/lib/_components/PendingOverlay';
 import { brandButtonClass } from '@/lib/_utils/styles';
 
 /** Descarta a sessão e recomeça o formulário: chevron no topo ou botão de texto no fim da tela. */
@@ -11,6 +12,7 @@ export function RestartButton({ formId, variant }: { formId: string; variant: 'i
       <button type="submit" className={brandButtonClass}>
         Voltar ao início
       </button>
+      <PendingOverlay />
     </form>
   );
 }

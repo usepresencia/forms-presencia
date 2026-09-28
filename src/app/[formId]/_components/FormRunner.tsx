@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { answerQuestionAction, goBackAction } from '@/actions/forms';
 import type { QuestionViewModel } from '@/api/presentation/form/QuestionViewModel';
 import { BackChevron, BackChevronSlot } from '@/lib/_components/BackChevron';
+import { PendingOverlay } from '@/lib/_components/PendingOverlay';
 import { QuestionField } from './QuestionField';
 import { SubmitButton } from './SubmitButton';
 
@@ -46,6 +47,7 @@ export function FormRunner({ formId, question, notice, genericError, ticket, ref
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -24 }}
           transition={{ duration: 0.25 }}
+          className="relative"
         >
           {question.canGoBack ? (
             <BackChevron action={goBackAction.bind(null, formId)} label="Voltar" />
@@ -95,6 +97,7 @@ export function FormRunner({ formId, question, notice, genericError, ticket, ref
                 <span className="text-muted-foreground hidden text-sm md:inline">pressione Enter</span>
               ) : null}
             </div>
+            <PendingOverlay />
           </form>
         </motion.div>
       </AnimatePresence>

@@ -52,6 +52,10 @@ describe('FormRunner', () => {
     expect(container.querySelector('input[name="website"]')).toHaveAttribute('tabindex', '-1');
     expect(screen.getByRole('button', { name: 'OK' })).toHaveClass('bg-brand', 'text-brand-light');
     const back = screen.getByRole('button', { name: 'Voltar' });
+    // O véu de carregamento de qualquer um dos dois formulários cobre a área inteira da pergunta.
+    expect(back.closest('form')!.parentElement).toHaveClass('relative');
+    expect(container.parentElement).toBe(back.closest('form')!.parentElement);
+
     expect(back.querySelector('svg.lucide-chevron-left')).not.toBeNull();
     // O chevron vem antes do título da pergunta, no topo à esquerda.
     expect(back.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
