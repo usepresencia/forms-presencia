@@ -1,26 +1,50 @@
+import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
+import { cache } from 'react';
 import { getEnding } from '@/api/application/form/getEnding';
 import { isValidFormId } from '@/api/domain/form/Form';
 import { FormNotFoundError } from '@/api/domain/form/errors';
 import { RepositoryFactory } from '@/api/infrastructure/repositories/RepositoryFactory';
 import { FormShell } from '@/lib/_components/FormShell';
+import { requestOrigin } from '@/lib/_utils/requestOrigin';
+import { buildFormMetadata } from '../_utils/formMetadata';
 import { AutoRedirect } from './_components/AutoRedirect';
 import { RestartButton } from './_components/RestartButton';
 
 export const dynamic = 'force-dynamic';
 
-export default async function ThankYouPage({ params }: { params: Promise<{ formId: string }> }) {
-  const { formId } = await params;
+type Params = Promise<{ formId: string }>;
+
+/** Memorizado por requisição: generateMetadata e a página compartilham o mesmo resultado. */
+const load = cache(async (formId: string) => {
   if (!isValidFormId(formId)) notFound();
   const scope = RepositoryFactory.tenantResolver().resolve((await headers()).get('host'));
-  let data;
   try {
-    data = await getEnding(RepositoryFactory.formDeps(), { formId, scope });
+    return await getEnding(RepositoryFactory.formDeps(), { formId, scope });
   } catch (error) {
     if (error instanceof FormNotFoundError) notFound();
     throw error;
   }
+});
+
+/** Compartilhar esta URL mostra a prévia do formulário, que é o que faz sentido abrir. */
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { formId } = await params;
+  const data = await load(formId);
+  const headerStore = await headers();
+  return buildFormMetadata({
+    formId,
+    brandName: data.brand.name,
+    intro: data.intro,
+    origin: requestOrigin(headerStore.get('host'), headerStore.get('x-forwarded-proto')),
+    icon: data.brand.logo?.url,
+  });
+}
+
+export default async function ThankYouPage({ params }: { params: Params }) {
+  const { formId } = await params;
+  const data = await load(formId);
   return (
     <FormShell brand={data.brand} intro={data.intro}>
       <div className="relative">

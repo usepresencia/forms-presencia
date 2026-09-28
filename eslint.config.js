@@ -17,4 +17,9 @@ export default tseslint.config(
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', ignoreRestSiblings: true }],
     },
   },
+  {
+    // Rota de imagem do Next: exporta alt, size e contentType por convenção e não passa por fast refresh.
+    files: ['src/app/**/opengraph-image.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
 );

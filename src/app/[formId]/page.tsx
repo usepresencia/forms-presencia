@@ -9,8 +9,10 @@ import { sessionCookieName } from '@/api/domain/form/FormSession';
 import { FormNotFoundError } from '@/api/domain/form/errors';
 import { RepositoryFactory } from '@/api/infrastructure/repositories/RepositoryFactory';
 import { FormShell } from '@/lib/_components/FormShell';
+import { requestOrigin } from '@/lib/_utils/requestOrigin';
 import { ClosedNotice } from './_components/ClosedNotice';
 import { FormRunner } from './_components/FormRunner';
+import { buildFormMetadata } from './_utils/formMetadata';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,7 +40,14 @@ const load = cache(async (formId: string): Promise<FormPage> => {
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { formId } = await params;
   const page = await load(formId);
-  return { title: `${page.intro.title} | ${page.brand.name}`, description: page.intro.tagline };
+  const headerStore = await headers();
+  return buildFormMetadata({
+    formId: page.formId,
+    brandName: page.brand.name,
+    intro: page.intro,
+    origin: requestOrigin(headerStore.get('host'), headerStore.get('x-forwarded-proto')),
+    icon: page.brand.logo?.url,
+  });
 }
 
 export default async function FormPageRoute({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
