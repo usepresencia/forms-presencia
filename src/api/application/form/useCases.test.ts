@@ -61,7 +61,7 @@ describe('getFormPage', () => {
     if (page.status !== 'open') return;
     expect(page.question.id).toBe('q_nome');
     expect(page.brand.name).toBe('Presencia');
-    expect(codec.readTicket(page.ticket, 'diag2026', T0)).toBe(T0);
+    expect(codec.readTicket(page.ticket, 'diag2026', T0)?.renderedAt).toBe(T0);
     expect(page.notice).toBeUndefined();
   });
 
@@ -193,6 +193,14 @@ describe('answerQuestion', () => {
     expect(mockSubmissions().size).toBe(0);
     const fine = await answer(d, undefined, 'q_nome', 'Ana', { ticket: codec.issueTicket('diag2026', T0 + 50_000) });
     expect(fine).toEqual({ kind: 'done' });
+    expect(mockSubmissions().size).toBe(1);
+  });
+
+  it('o mesmo ticket reaproveitado em sessões novas não gera envio duplicado', async () => {
+    const d = deps(oneQuestion);
+    const ticket = codec.issueTicket('diag2026', T0);
+    expect(await answer(d, undefined, 'q_nome', 'Ana', { ticket })).toEqual({ kind: 'done' });
+    expect(await answer(d, undefined, 'q_nome', 'Bia', { ticket })).toEqual({ kind: 'done' });
     expect(mockSubmissions().size).toBe(1);
   });
 

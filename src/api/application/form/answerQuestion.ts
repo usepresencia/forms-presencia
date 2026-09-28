@@ -38,9 +38,13 @@ export async function answerQuestion(deps: FormDeps, input: AnswerInput): Promis
   let untimed = false;
 
   if (!session) {
-    const renderedAt = deps.codec.readTicket(input.ticket, form.id, input.now);
-    untimed = renderedAt === null;
-    session = newSession(form, renderedAt ?? input.now, { utm: input.utm, referrer: input.referrer });
+    const ticket = deps.codec.readTicket(input.ticket, form.id, input.now);
+    untimed = ticket === null;
+    session = newSession(form, ticket?.renderedAt ?? input.now, {
+      utm: input.utm,
+      referrer: input.referrer,
+      nonce: ticket?.nonce,
+    });
     if (input.token) {
       session.flash = { questionId: form.questions[0].id, notice: RESTART_NOTICE };
       return { kind: 'continue', token: encodeSession(deps, session, input.now) };

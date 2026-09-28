@@ -1,5 +1,5 @@
 import 'server-only';
-import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
+import { createCipheriv, createDecipheriv, randomBytes, randomUUID } from 'node:crypto';
 import { SESSION_TTL_MS, type FormSession } from '@/api/domain/form/FormSession';
 import { SessionTooLargeError } from '@/api/domain/form/errors';
 
@@ -29,16 +29,19 @@ export class FormSessionCodec {
     return envelope.s;
   }
 
+  /**
+   * Emitido pela página a cada renderização. O nonce vira o nonce da sessão criada a partir
+   * dele: reaproveitar o mesmo ticket gera o mesmo nonce, e o envio repetido é descartado.
+   */
   issueTicket(formId: string, now: number): string {
-    return this.seal(`ticket:${formId}`, { r: now, exp: now + SESSION_TTL_MS });
+    return this.seal(`ticket:${formId}`, { r: now, n: randomUUID(), exp: now + SESSION_TTL_MS });
   }
 
-  readTicket(ticket: string | undefined, formId: string, now: number): number | null {
-    const envelope = this.open<{ r: number; exp: number }>(`ticket:${formId}`, ticket);
-    if (!envelope || typeof envelope.r !== 'number' || typeof envelope.exp !== 'number' || envelope.exp < now) {
-      return null;
-    }
-    return envelope.r;
+  readTicket(ticket: string | undefined, formId: string, now: number): { renderedAt: number; nonce: string } | null {
+    const envelope = this.open<{ r: number; n: string; exp: number }>(`ticket:${formId}`, ticket);
+    if (!envelope || typeof envelope.r !== 'number' || typeof envelope.n !== 'string') return null;
+    if (typeof envelope.exp !== 'number' || envelope.exp < now) return null;
+    return { renderedAt: envelope.r, nonce: envelope.n };
   }
 
   private seal(aad: string, payload: unknown): string {

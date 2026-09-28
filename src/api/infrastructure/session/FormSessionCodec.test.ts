@@ -48,9 +48,11 @@ describe('FormSessionCodec', () => {
     expect(() => new FormSessionCodec(Buffer.alloc(16))).toThrow();
   });
 
-  it('ticket guarda o instante de renderização e é preso ao formulário', () => {
+  it('ticket guarda o instante de renderização e um nonce, e é preso ao formulário', () => {
     const ticket = codec.issueTicket('diag2026', now);
-    expect(codec.readTicket(ticket, 'diag2026', now + 5000)).toBe(now);
+    const read = codec.readTicket(ticket, 'diag2026', now + 5000);
+    expect(read).toEqual({ renderedAt: now, nonce: expect.any(String) });
+    expect(codec.readTicket(codec.issueTicket('diag2026', now), 'diag2026', now)?.nonce).not.toBe(read?.nonce);
     expect(codec.readTicket(ticket, 'outro123', now)).toBeNull();
     expect(codec.readTicket(ticket, 'diag2026', now + SESSION_TTL_MS + 1)).toBeNull();
     expect(codec.readTicket(undefined, 'diag2026', now)).toBeNull();

@@ -38,7 +38,7 @@ export async function loadForm(
 export function newSession(
   form: Form,
   startedAt: number,
-  extra: { utm?: Record<string, string>; referrer?: string } = {},
+  extra: { utm?: Record<string, string>; referrer?: string; nonce?: string } = {},
 ): FormSession {
   return {
     formId: form.id,
@@ -48,7 +48,7 @@ export function newSession(
     answers: {},
     startedAt,
     submitAttempts: 0,
-    nonce: randomUUID(),
+    nonce: extra.nonce ?? randomUUID(),
     ...(extra.utm && Object.keys(extra.utm).length ? { utm: extra.utm } : {}),
     ...(extra.referrer ? { referrer: extra.referrer } : {}),
   };
