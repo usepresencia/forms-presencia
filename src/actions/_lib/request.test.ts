@@ -1,4 +1,4 @@
-import { readRawAnswer, readText, readUtm } from './request';
+import { readRawAnswer, readText, readUtm, readUtmFromQuery } from './request';
 
 function fd(entries: [string, string][]): FormData {
   const data = new FormData();
@@ -35,5 +35,11 @@ describe('request helpers', () => {
   it('readText corta e ignora vazio', () => {
     expect(readText(fd([['referrer', 'abc']]), 'referrer', 2)).toBe('ab');
     expect(readText(fd([['referrer', '  ']]), 'referrer', 10)).toBeUndefined();
+  });
+
+  it('readUtmFromQuery usa as mesmas regras na query da página', () => {
+    expect(
+      readUtmFromQuery({ utm_source: ' ig ', utm_medium: ['a', 'b'], utm_evil: 'x', utm_term: 'y'.repeat(150) }),
+    ).toEqual({ utm_source: 'ig', utm_term: 'y'.repeat(100) });
   });
 });

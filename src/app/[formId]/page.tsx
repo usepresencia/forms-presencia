@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { cookies, headers } from 'next/headers';
 import { notFound } from 'next/navigation';
+import { cache } from 'react';
+import { readUtmFromQuery } from '@/actions/_lib/request';
 import { getFormPage, type FormPage } from '@/api/application/form/getFormPage';
 import { isValidFormId } from '@/api/domain/form/Form';
 import { sessionCookieName } from '@/api/domain/form/FormSession';
@@ -15,9 +17,8 @@ export const dynamic = 'force-dynamic';
 type Params = Promise<{ formId: string }>;
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
-
-async function load(formId: string): Promise<FormPage> {
+/** Memorizado por requisição: generateMetadata e a página compartilham o mesmo resultado. */
+const load = cache(async (formId: string): Promise<FormPage> => {
   if (!isValidFormId(formId)) notFound();
   const headerStore = await headers();
   const cookieStore = await cookies();
@@ -35,7 +36,7 @@ async function load(formId: string): Promise<FormPage> {
     if (error instanceof FormNotFoundError) notFound();
     throw error;
   }
-}
+});
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { formId } = await params;
@@ -48,12 +49,7 @@ export default async function FormPageRoute({ params, searchParams }: { params: 
   const query = await searchParams;
   const page = await load(formId);
   const referrer = (await headers()).get('referer')?.slice(0, 300) ?? undefined;
-  const utm = Object.fromEntries(
-    UTM_KEYS.flatMap((key) => {
-      const value = query[key];
-      return typeof value === 'string' && value.trim() ? [[key, value.trim().slice(0, 100)]] : [];
-    }),
-  );
+  const utm = readUtmFromQuery(query);
 
   return (
     <FormShell brand={page.brand} intro={page.intro}>

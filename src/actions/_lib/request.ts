@@ -24,3 +24,13 @@ export function readUtm(formData: FormData): Record<string, string> {
   }
   return utm;
 }
+
+/** Mesmas regras de readUtm, aplicadas à query string da página. */
+export function readUtmFromQuery(query: Record<string, string | string[] | undefined>): Record<string, string> {
+  const utm: Record<string, string> = {};
+  for (const key of UTM_KEYS) {
+    const value = query[key];
+    if (typeof value === 'string' && value.trim()) utm[key] = value.trim().slice(0, 100);
+  }
+  return utm;
+}
