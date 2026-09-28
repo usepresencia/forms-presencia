@@ -78,6 +78,8 @@ export function toBrandViewModel(brand: Brand | null): BrandViewModel {
       '--brand-success': colors.success,
       '--brand-success-light': colors.successLight,
       '--brand-on-primary': pickOnColor(colors.primary),
+      // Texto sobre o gradiente da coluna esquerda, que parte do tom escuro do brand.
+      '--brand-on-dark': pickOnColor(colors.primaryDark),
     },
   };
 }

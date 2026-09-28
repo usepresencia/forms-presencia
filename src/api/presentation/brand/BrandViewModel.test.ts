@@ -43,6 +43,7 @@ describe('toBrandViewModel', () => {
       '--brand-success': '#16a34a',
       '--brand-success-light': '#dcfce7',
       '--brand-on-primary': '#ffffff',
+      '--brand-on-dark': '#ffffff',
     });
     expect(vm.logo).toEqual({ url: 'https://cdn.clinica.com/logo.png', alt: 'Clínica' });
   });

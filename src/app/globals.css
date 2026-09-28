@@ -13,6 +13,7 @@
   --color-brand-light: var(--brand-primary-light);
   --color-brand-dark: var(--brand-primary-dark);
   --color-on-brand: var(--brand-on-primary);
+  --color-on-dark: var(--brand-on-dark);
   --radius-card: var(--radius);
   --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
 }
@@ -24,4 +25,9 @@ body {
 
 .shadow-card {
   box-shadow: var(--shadow-card);
+}
+
+/* Mesmo gradiente do hero do grupo-presencia (bg-gradient-hero), com as cores do brand do tenant. */
+.bg-gradient-brand {
+  background-image: linear-gradient(135deg, var(--brand-primary-dark), var(--brand-primary));
 }
