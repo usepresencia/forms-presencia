@@ -55,7 +55,8 @@ export function FormShell({
             </div>
           </div>
         </aside>
-        <main className="shadow-card bg-card flex w-full flex-1 items-center justify-center rounded-t-2xl p-8 md:w-1/2 md:rounded-t-none md:rounded-l-2xl md:p-12 lg:p-16">
+        {/* O card avança sobre o gradiente: os cantos arredondados mostram a cor do brand, não o fundo da página. */}
+        <main className="shadow-card bg-card flex w-full flex-1 items-center justify-center rounded-t-2xl p-8 md:relative md:z-10 md:-ml-8 md:w-1/2 md:rounded-t-none md:rounded-l-2xl md:p-12 lg:p-16">
           <div className="w-full max-w-md">
             <div className="mb-8 flex flex-col items-center gap-2 text-center md:hidden">
               <BrandLogo name={brand.name} domain={brand.domain} logo={brand.logo} size="sm" />

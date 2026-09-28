@@ -57,4 +57,14 @@ describe('FormShell', () => {
     expect(container.querySelector('aside img')).toHaveAttribute('src', '/brand/presencia-logo-white.png');
     expect(container.querySelector('main img')).toHaveAttribute('src', '/brand/presencia-logo.png');
   });
+
+  it('card da direita avança sobre o gradiente, para os cantos arredondados não mostrarem o fundo cinza', () => {
+    const { container } = render(
+      <FormShell brand={brand} intro={{ title: 'Diagnóstico', tagline: 'Frase' }}>
+        <p>conteúdo</p>
+      </FormShell>,
+    );
+    const main = container.querySelector('main');
+    expect(main).toHaveClass('md:rounded-l-2xl', 'md:-ml-8', 'md:relative', 'md:z-10');
+  });
 });
