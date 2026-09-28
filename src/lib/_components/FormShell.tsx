@@ -2,7 +2,6 @@ import type { FormIntro } from '@/api/domain/form/Form';
 import type { BrandViewModel } from '@/api/presentation/brand/BrandViewModel';
 import { BrandLogo } from './BrandLogo';
 import { BrandTheme } from './BrandTheme';
-import { ConcaveMask } from './ConcaveMask';
 
 export function FormShell({
   brand,
@@ -18,14 +17,8 @@ export function FormShell({
     <BrandTheme brand={brand}>
       <div className="flex min-h-dvh flex-col md:flex-row">
         <aside className="bg-background hidden w-full md:sticky md:top-0 md:flex md:h-dvh md:w-1/2">
-          {/* Mesmo tratamento da seção FinalCTA do grupo-presencia: máscara côncava, gradiente e decorações. */}
-          <ConcaveMask
-            minHeight={0}
-            notchX={0.5}
-            notchDepth={0.08}
-            maxNotch={72}
-            className="bg-gradient-brand text-on-dark flex h-full w-full overflow-hidden"
-          >
+          {/* Mesmo fundo da seção FinalCTA do grupo-presencia: gradiente e decorações. */}
+          <div data-brand-panel className="bg-gradient-brand text-on-dark relative flex h-full w-full overflow-hidden">
             <div
               data-decoration
               aria-hidden="true"
@@ -60,7 +53,7 @@ export function FormShell({
               </div>
               <p className="text-sm opacity-75">{`© ${year} ${brand.name} · Feito com Presencia`}</p>
             </div>
-          </ConcaveMask>
+          </div>
         </aside>
         <main className="shadow-card bg-card flex w-full flex-1 items-center justify-center rounded-t-2xl p-8 md:w-1/2 md:rounded-t-none md:rounded-l-2xl md:p-12 lg:p-16">
           <div className="w-full max-w-md">
