@@ -1,0 +1,100 @@
+import 'server-only';
+
+export const FORM_ID_PATTERN = /^[a-z0-9]{8}$/;
+
+export function isValidFormId(value: string): boolean {
+  return FORM_ID_PATTERN.test(value);
+}
+
+export type FormId = string;
+export type FormStatus = 'draft' | 'published' | 'closed';
+export type InputFormat = 'short_text' | 'long_text' | 'email' | 'phone' | 'number' | 'date';
+export type ContactField = 'name' | 'email' | 'phone';
+
+export interface ChoiceOption {
+  id: string;
+  label: string;
+  description?: string;
+}
+
+interface QuestionBase {
+  id: string;
+  title: string;
+  description?: string;
+  required: boolean;
+  /** Usado só na integração, quando a resposta vira Contact. */
+  contactField?: ContactField;
+}
+
+export interface InputQuestion extends QuestionBase {
+  type: 'input';
+  format: InputFormat;
+  placeholder?: string;
+}
+
+export interface CardQuestion extends QuestionBase {
+  type: 'card';
+  options: ChoiceOption[];
+}
+
+export interface CheckboxQuestion extends QuestionBase {
+  type: 'checkbox';
+  options: ChoiceOption[];
+  minSelected?: number;
+  maxSelected?: number;
+}
+
+export interface DropdownQuestion extends QuestionBase {
+  type: 'dropdown';
+  options: ChoiceOption[];
+}
+
+export interface ToggleQuestion extends QuestionBase {
+  type: 'toggle';
+  label: string;
+  mustBeTrue?: boolean;
+  policyUrl?: string;
+}
+
+export type Question = InputQuestion | CardQuestion | CheckboxQuestion | DropdownQuestion | ToggleQuestion;
+
+export type AnswerValue = string | number | boolean | string[];
+
+export interface FormIntro {
+  title: string;
+  /** Frase fixa da coluna esquerda, definida por quem cria o formulário. */
+  tagline: string;
+}
+
+export interface FormEnding {
+  title: string;
+  description?: string;
+  redirectUrl?: string;
+}
+
+export interface Form {
+  id: FormId;
+  tenantId: string;
+  version: number;
+  status: FormStatus;
+  intro: FormIntro;
+  questions: Question[];
+  ending: FormEnding;
+}
+
+export interface SubmissionMeta {
+  userAgent?: string;
+  referrer?: string;
+  utm?: Record<string, string>;
+}
+
+export interface FormSubmission {
+  formId: FormId;
+  tenantId: string;
+  formVersion: number;
+  /** Chave de idempotência: reenvio com o mesmo nonce é ignorado. */
+  nonce: string;
+  answers: Record<string, AnswerValue>;
+  submittedAt: string;
+  meta: SubmissionMeta;
+}
