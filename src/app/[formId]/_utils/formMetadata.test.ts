@@ -37,4 +37,10 @@ describe('buildFormMetadata', () => {
     expect(meta).not.toHaveProperty('metadataBase');
     expect(meta).not.toHaveProperty('alternates');
   });
+
+  it('aba do navegador com o logo do tenant, quando ele tem um', () => {
+    const withLogo = buildFormMetadata({ ...input, origin: undefined, icon: '/brand/presencia-logo.png' });
+    expect(withLogo.icons).toEqual({ icon: '/brand/presencia-logo.png' });
+    expect(buildFormMetadata({ ...input, origin: undefined })).not.toHaveProperty('icons');
+  });
 });

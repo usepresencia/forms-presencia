@@ -5,15 +5,18 @@ interface FormMetadataInput {
   brandName: string;
   intro: { title: string; tagline: string };
   origin: string | undefined;
+  /** Logo do tenant na aba do navegador; sem ele, fica o ícone padrão do app. */
+  icon?: string;
 }
 
 /** Fora dos buscadores, mas com a prévia de compartilhamento (WhatsApp, redes, anúncios) completa. */
-export function buildFormMetadata({ formId, brandName, intro, origin }: FormMetadataInput): Metadata {
+export function buildFormMetadata({ formId, brandName, intro, origin, icon }: FormMetadataInput): Metadata {
   const path = `/${formId}`;
   return {
     title: `${intro.title} | ${brandName}`,
     description: intro.tagline,
     robots: { index: false, follow: false },
+    ...(icon ? { icons: { icon } } : {}),
     ...(origin ? { metadataBase: new URL(origin), alternates: { canonical: path } } : {}),
     openGraph: {
       type: 'website',

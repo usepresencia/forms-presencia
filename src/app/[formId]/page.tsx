@@ -46,6 +46,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     brandName: page.brand.name,
     intro: page.intro,
     origin: requestOrigin(headerStore.get('host'), headerStore.get('x-forwarded-proto')),
+    icon: page.brand.logo?.url,
   });
 }
 
