@@ -44,12 +44,15 @@ describe('FormRunner', () => {
     expect(input).toHaveAttribute('maxlength', '200');
     expect(input).toHaveValue('ana@');
     expect(screen.getByRole('alert')).toHaveTextContent('Digite um e-mail válido.');
-    const container = document.querySelector('form')!;
+    const container = document.querySelector('input[name="questionId"]')!.closest('form')!;
     expect(container.querySelector('input[name="questionId"]')).toHaveValue('q_email');
     expect(container.querySelector('input[name="ticket"]')).toHaveValue('tk');
     expect(container.querySelector('input[name="utm_source"]')).toHaveValue('ig');
     expect(container.querySelector('input[name="website"]')).toHaveAttribute('tabindex', '-1');
-    expect(screen.getByRole('button', { name: /voltar/i })).toBeInTheDocument();
+    const back = screen.getByRole('button', { name: 'Voltar' });
+    expect(back.querySelector('svg.lucide-chevron-left')).not.toBeNull();
+    // O chevron vem antes do título da pergunta, no topo à esquerda.
+    expect(back.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.queryByText(/de \d+/)).not.toBeInTheDocument();
   });
 

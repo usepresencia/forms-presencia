@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { answerQuestionAction, goBackAction } from '@/actions/forms';
 import type { QuestionViewModel } from '@/api/presentation/form/QuestionViewModel';
+import { BackChevron } from '@/lib/_components/BackChevron';
 import { QuestionField } from './QuestionField';
 import { SubmitButton } from './SubmitButton';
 
@@ -46,6 +47,7 @@ export function FormRunner({ formId, question, notice, genericError, ticket, ref
           exit={{ opacity: 0, y: -24 }}
           transition={{ duration: 0.25 }}
         >
+          {question.canGoBack ? <BackChevron action={goBackAction.bind(null, formId)} label="Voltar" /> : null}
           <form action={answerQuestionAction.bind(null, formId)} className="flex flex-col gap-5" noValidate>
             <input type="hidden" name="questionId" value={question.id} />
             <input type="hidden" name="ticket" value={ticket} />
@@ -89,14 +91,6 @@ export function FormRunner({ formId, question, notice, genericError, ticket, ref
               ) : null}
             </div>
           </form>
-
-          {question.canGoBack ? (
-            <form action={goBackAction.bind(null, formId)} className="mt-4">
-              <button type="submit" className="text-muted-foreground hover:text-foreground text-sm underline">
-                Voltar
-              </button>
-            </form>
-          ) : null}
         </motion.div>
       </AnimatePresence>
     </div>

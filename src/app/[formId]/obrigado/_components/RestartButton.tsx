@@ -1,22 +1,10 @@
-import { ChevronLeft } from 'lucide-react';
 import { restartFormAction } from '@/actions/forms';
+import { BackChevron } from '@/lib/_components/BackChevron';
 
 /** Descarta a sessão e recomeça o formulário: chevron no topo ou botão de texto no fim da tela. */
 export function RestartButton({ formId, variant }: { formId: string; variant: 'icon' | 'text' }) {
   const action = restartFormAction.bind(null, formId);
-  if (variant === 'icon') {
-    return (
-      <form action={action} className="mb-4">
-        <button
-          type="submit"
-          aria-label="Voltar ao início"
-          className="text-muted-foreground hover:text-foreground focus-visible:ring-brand -ml-2 rounded-md p-2 transition-colors focus-visible:ring-2 focus-visible:outline-none"
-        >
-          <ChevronLeft aria-hidden="true" className="h-6 w-6" />
-        </button>
-      </form>
-    );
-  }
+  if (variant === 'icon') return <BackChevron action={action} label="Voltar ao início" />;
   return (
     <form action={action} className="mt-8">
       <button
