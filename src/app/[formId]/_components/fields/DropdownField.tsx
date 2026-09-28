@@ -1,11 +1,11 @@
-'use client';
-
-import { useState, useSyncExternalStore } from 'react';
 import type { OptionViewModel } from '@/api/presentation/form/QuestionViewModel';
 
-function subscribeNoop(): () => void {
-  return () => {};
-}
+/**
+ * Mesmo padrão dos formulários do web-presencia: <select> nativo com o estilo de
+ * inputClass (src/lib/ui/form-styles.ts), com a cor do brand no lugar do accent.
+ */
+const selectClass =
+  'w-full rounded-lg border border-border bg-card px-4 py-3 text-lg text-foreground focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20';
 
 export function DropdownField({
   id,
@@ -20,47 +20,22 @@ export function DropdownField({
   describedBy?: string;
   invalid: boolean;
 }) {
-  const [filter, setFilter] = useState('');
-  const [selected, setSelected] = useState(defaultValue ?? '');
-  // A busca só aparece no navegador; sem JavaScript fica o <select> nativo.
-  const enhanced = useSyncExternalStore(
-    subscribeNoop,
-    () => true,
-    () => false,
-  );
-  const visible = options.filter(
-    // A opção escolhida continua na lista, senão o filtro limparia a escolha.
-    (o) => o.id === selected || o.label.toLowerCase().includes(filter.trim().toLowerCase()),
-  );
   return (
-    <div className="flex flex-col gap-3">
-      {enhanced && options.length > 6 ? (
-        <input
-          type="search"
-          aria-label="Buscar opção"
-          placeholder="Buscar..."
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          className="border-border rounded-card border px-4 py-2"
-        />
-      ) : null}
-      <select
-        id={id}
-        name="value"
-        autoFocus
-        value={selected}
-        onChange={(e) => setSelected(e.target.value)}
-        aria-describedby={describedBy}
-        aria-invalid={invalid}
-        className="border-border focus:border-brand rounded-card w-full border bg-transparent px-4 py-3 text-lg"
-      >
-        <option value="">Selecione</option>
-        {visible.map((option) => (
-          <option key={option.id} value={option.id}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </div>
+    <select
+      id={id}
+      name="value"
+      autoFocus
+      defaultValue={defaultValue ?? ''}
+      aria-describedby={describedBy}
+      aria-invalid={invalid}
+      className={selectClass}
+    >
+      <option value="">Selecione</option>
+      {options.map((option) => (
+        <option key={option.id} value={option.id}>
+          {option.label}
+        </option>
+      ))}
+    </select>
   );
 }

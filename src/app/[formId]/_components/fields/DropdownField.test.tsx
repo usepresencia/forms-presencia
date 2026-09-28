@@ -9,23 +9,24 @@ const options = ['Acre', 'Bahia', 'Ceará', 'Goiás', 'Pará', 'Paraná', 'Piau�
 }));
 
 describe('DropdownField', () => {
-  it('com mais de 6 opções mostra a busca e filtra a lista', async () => {
+  it('é um select nativo, sem campo de busca, com todas as opções', () => {
     render(<DropdownField id="f" invalid={false} options={options} />);
-    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar opção' }), 'par');
-    const labels = screen.getAllByRole('option').map((o) => o.textContent);
-    expect(labels).toEqual(['Selecione', 'Pará', 'Paraná']);
-  });
-
-  it('com poucas opções não mostra a busca', () => {
-    render(<DropdownField id="f" invalid={false} options={options.slice(0, 3)} />);
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    const labels = screen.getAllByRole('option').map((o) => o.textContent);
+    expect(labels).toEqual(['Selecione', ...options.map((o) => o.label)]);
   });
 
-  it('a busca não esconde nem limpa a opção escolhida', async () => {
+  it('usa o estilo de campo do web-presencia com a cor do brand no foco', () => {
     render(<DropdownField id="f" invalid={false} options={options} />);
-    await userEvent.selectOptions(screen.getByRole('combobox'), 'o1');
-    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar opção' }), 'par');
-    expect(screen.getByRole('combobox')).toHaveValue('o1');
-    expect(screen.getByRole('option', { name: 'Bahia' })).toBeInTheDocument();
+    const select = screen.getByRole('combobox');
+    expect(select).toHaveClass('bg-card', 'rounded-lg', 'focus:border-brand', 'focus:ring-brand/20');
+  });
+
+  it('mantém a escolha e respeita o valor já respondido', async () => {
+    render(<DropdownField id="f" invalid={false} options={options} defaultValue="o2" />);
+    const select = screen.getByRole('combobox');
+    expect(select).toHaveValue('o2');
+    await userEvent.selectOptions(select, 'o5');
+    expect(select).toHaveValue('o5');
   });
 });
