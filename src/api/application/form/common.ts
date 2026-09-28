@@ -17,6 +17,7 @@ export type StepOutcome = { kind: 'continue'; token: string } | { kind: 'done' }
 
 export const RESTART_NOTICE = 'Sua sessão expirou ou o formulário foi atualizado. Vamos recomeçar.';
 export const TOO_LONG_MESSAGE = 'Suas respostas ficaram longas demais. Tente resumir esta.';
+export const CONFIRM_NOTICE = 'Confira sua resposta e toque em enviar de novo.';
 export const TOO_MANY_ATTEMPTS_MESSAGE = 'Muitas tentativas de envio. Recarregue a página e tente de novo mais tarde.';
 
 export async function loadForm(

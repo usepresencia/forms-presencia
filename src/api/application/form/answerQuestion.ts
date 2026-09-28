@@ -5,6 +5,7 @@ import type { HostScope } from '@/api/domain/form/HostScope';
 import { SessionTooLargeError } from '@/api/domain/form/errors';
 import { toRawAnswer, validateAnswer, type RawAnswer } from '@/api/domain/form/validation/validateAnswer';
 import {
+  CONFIRM_NOTICE,
   RESTART_NOTICE,
   TOO_LONG_MESSAGE,
   TOO_MANY_ATTEMPTS_MESSAGE,
@@ -33,10 +34,13 @@ export interface AnswerInput {
 export async function answerQuestion(deps: FormDeps, input: AnswerInput): Promise<StepOutcome> {
   const form = await loadForm(deps.repo, input.formId, input.scope, false);
   let session = readSession(deps, form, input.token, input.now);
+  // Sessão criada nesta requisição sem ticket válido: o tempo de preenchimento é desconhecido.
+  let untimed = false;
 
   if (!session) {
-    const startedAt = deps.codec.readTicket(input.ticket, form.id, input.now) ?? input.now;
-    session = newSession(form, startedAt, { utm: input.utm, referrer: input.referrer });
+    const renderedAt = deps.codec.readTicket(input.ticket, form.id, input.now);
+    untimed = renderedAt === null;
+    session = newSession(form, renderedAt ?? input.now, { utm: input.utm, referrer: input.referrer });
     if (input.token) {
       session.flash = { questionId: form.questions[0].id, notice: RESTART_NOTICE };
       return { kind: 'continue', token: encodeSession(deps, session, input.now) };
@@ -53,7 +57,6 @@ export async function answerQuestion(deps: FormDeps, input: AnswerInput): Promis
   const isLast = session.currentIndex === form.questions.length - 1;
   const result = validateAnswer(current, input.raw);
   if (!result.ok) {
-    if (isLast) session.submitAttempts += 1;
     session.flash = { questionId: current.id, value: input.raw ?? '', error: result.message };
     return { kind: 'continue', token: encodeSession(deps, session, input.now) };
   }
@@ -63,7 +66,7 @@ export async function answerQuestion(deps: FormDeps, input: AnswerInput): Promis
   else session.answers[current.id] = result.value;
   session.flash = undefined;
 
-  if (isLast) return submit(deps, form, session, input);
+  if (isLast) return submit(deps, form, session, input, untimed);
 
   session.currentIndex += 1;
   try {
@@ -78,7 +81,13 @@ export async function answerQuestion(deps: FormDeps, input: AnswerInput): Promis
   }
 }
 
-async function submit(deps: FormDeps, form: Form, session: FormSession, input: AnswerInput): Promise<StepOutcome> {
+async function submit(
+  deps: FormDeps,
+  form: Form,
+  session: FormSession,
+  input: AnswerInput,
+  untimed: boolean,
+): Promise<StepOutcome> {
   session.submitAttempts += 1;
   if (session.submitAttempts > MAX_SUBMIT_ATTEMPTS) {
     session.flash = { questionId: form.questions[session.currentIndex].id, error: TOO_MANY_ATTEMPTS_MESSAGE };
@@ -86,7 +95,16 @@ async function submit(deps: FormDeps, form: Form, session: FormSession, input: A
   }
 
   // Robôs: finge sucesso para não ensinar o que foi detectado.
-  if (input.honeypot.trim() !== '' || input.now - session.startedAt < MIN_FILL_TIME_MS) return { kind: 'done' };
+  if (input.honeypot.trim() !== '') return { kind: 'done' };
+  if (input.now - session.startedAt < MIN_FILL_TIME_MS) {
+    // Sem ticket (página aberta há mais de 2h, por exemplo) não dá para saber se é robô:
+    // pede confirmação em vez de fingir sucesso e perder a resposta de uma pessoa.
+    if (untimed) {
+      session.flash = { questionId: form.questions[session.currentIndex].id, notice: CONFIRM_NOTICE };
+      return { kind: 'continue', token: encodeSession(deps, session, input.now) };
+    }
+    return { kind: 'done' };
+  }
 
   for (let i = 0; i < form.questions.length; i++) {
     const question = form.questions[i];

@@ -3,7 +3,7 @@ import { FormNotFoundError } from '@/api/domain/form/errors';
 import { MockFormRepository, mockSubmissions } from '@/api/infrastructure/repositories/mock/MockFormRepository';
 import { FormSessionCodec } from '@/api/infrastructure/session/FormSessionCodec';
 import { answerQuestion } from './answerQuestion';
-import { RESTART_NOTICE, TOO_LONG_MESSAGE, TOO_MANY_ATTEMPTS_MESSAGE, type FormDeps } from './common';
+import { CONFIRM_NOTICE, RESTART_NOTICE, TOO_LONG_MESSAGE, TOO_MANY_ATTEMPTS_MESSAGE, type FormDeps } from './common';
 import { getEnding } from './getEnding';
 import { getFormPage } from './getFormPage';
 import { goBack } from './goBack';
@@ -211,17 +211,35 @@ describe('answerQuestion', () => {
     expect(mockSubmissions().size).toBe(1);
   });
 
-  it('mais de 5 tentativas de envio bloqueia', async () => {
+  it('erros de validação na última pergunta não travam o envio', async () => {
     const d = deps((f) => ({ ...f, questions: [f.questions[0], f.questions[f.questions.length - 1]] }));
     const first = await answer(d, undefined, 'q_nome', 'Ana');
     let token = first.kind === 'continue' ? first.token : '';
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 6; i++) {
       const out = await answer(d, token, 'q_lgpd', '');
       token = out.kind === 'continue' ? out.token : token;
     }
-    const out = await answer(d, token, 'q_lgpd', 'on');
-    expect(session(out.kind === 'continue' ? out.token : '').flash?.error).toBe(TOO_MANY_ATTEMPTS_MESSAGE);
+    expect(await answer(d, token, 'q_lgpd', 'on')).toEqual({ kind: 'done' });
+    expect(mockSubmissions().size).toBe(1);
+  });
+
+  it('sem ticket válido não finge sucesso: pede confirmação e grava no reenvio', async () => {
+    const d = deps(oneQuestion);
+    const out = await answer(d, undefined, 'q_nome', 'Ana', { ticket: undefined });
+    expect(out.kind).toBe('continue');
+    const token = out.kind === 'continue' ? out.token : '';
+    expect(session(token)).toMatchObject({
+      answers: { q_nome: 'Ana' },
+      flash: { questionId: 'q_nome', notice: CONFIRM_NOTICE },
+    });
     expect(mockSubmissions().size).toBe(0);
+    const again = await answer(d, token, 'q_nome', 'Ana', { now: T0 + 65_000 });
+    expect(again).toEqual({ kind: 'done' });
+    expect(mockSubmissions().size).toBe(1);
+  });
+
+  it('TOO_MANY_ATTEMPTS_MESSAGE continua exportada para o limite de envios reais', () => {
+    expect(TOO_MANY_ATTEMPTS_MESSAGE).toContain('tentativas');
   });
 });
 
