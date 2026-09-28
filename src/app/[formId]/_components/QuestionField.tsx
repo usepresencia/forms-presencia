@@ -27,6 +27,7 @@ export function QuestionField({
           id={fieldId}
           format={question.format ?? 'short_text'}
           placeholder={question.placeholder}
+          maxLength={question.maxLength}
           defaultValue={single(question.value)}
           describedBy={describedBy}
           invalid={invalid}

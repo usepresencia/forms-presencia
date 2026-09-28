@@ -1,4 +1,5 @@
 import type { OptionViewModel } from '@/api/presentation/form/QuestionViewModel';
+import { optionClass } from '@/lib/_utils/styles';
 
 export function CheckboxField({
   options,
@@ -22,10 +23,7 @@ export function CheckboxField({
       className="flex flex-col gap-3"
     >
       {options.map((option, index) => (
-        <label
-          key={option.id}
-          className="border-border hover:border-brand has-[:checked]:border-brand has-[:checked]:bg-brand-light rounded-card flex cursor-pointer items-center gap-3 border px-4 py-3 transition-colors"
-        >
+        <label key={option.id} className={optionClass}>
           <input
             type="checkbox"
             name="value"

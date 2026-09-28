@@ -1,6 +1,5 @@
 import 'server-only';
 
-/** Mesmo formato de cores do payments-agendaflow (src/lib/_data/brands.ts). */
 export interface BrandThemeColors {
   primary: string;
   primaryLight: string;

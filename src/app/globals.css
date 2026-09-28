@@ -5,7 +5,6 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
-  --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
@@ -27,7 +26,6 @@ body {
   box-shadow: var(--shadow-card);
 }
 
-/* Mesmo gradiente do hero do grupo-presencia (bg-gradient-hero), com as cores do brand do tenant. */
 .bg-gradient-brand {
   background-image: linear-gradient(135deg, var(--brand-primary-dark), var(--brand-primary));
 }

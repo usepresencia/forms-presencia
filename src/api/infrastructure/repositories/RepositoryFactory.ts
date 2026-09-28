@@ -1,4 +1,5 @@
 import 'server-only';
+import type { FormDeps } from '@/api/application/form/common';
 import type { FormRepository } from '@/api/domain/form/FormRepository';
 import { getEnv } from '@/config/env.server';
 import { FormSessionCodec } from '../session/FormSessionCodec';
@@ -12,6 +13,10 @@ export const RepositoryFactory = {
       throw new Error('FORMS_DATA_SOURCE=api depende da integração com a api-presencia');
     }
     return new MockFormRepository();
+  },
+
+  formDeps(): FormDeps {
+    return { repo: RepositoryFactory.forms(), codec: RepositoryFactory.sessionCodec() };
   },
 
   tenantResolver(): HostTenantResolver {

@@ -2,7 +2,7 @@ import 'server-only';
 import type { AnswerValue } from './Form';
 
 /** Mensagem de uma única exibição, gravada pela action e lida pela página. */
-export interface FormSessionFlash {
+interface FormSessionFlash {
   questionId: string;
   value?: string | string[];
   error?: string;

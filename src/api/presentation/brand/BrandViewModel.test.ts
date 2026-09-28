@@ -39,9 +39,6 @@ describe('toBrandViewModel', () => {
       '--brand-primary': '#0f766e',
       '--brand-primary-light': DEFAULT_BRAND.theme.colors.primaryLight,
       '--brand-primary-dark': '#115e59',
-      '--brand-accent': '#0d9488',
-      '--brand-success': '#16a34a',
-      '--brand-success-light': '#dcfce7',
       '--brand-on-primary': '#ffffff',
       '--brand-on-dark': '#ffffff',
     });

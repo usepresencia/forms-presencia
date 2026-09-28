@@ -17,7 +17,6 @@ export function FormShell({
     <BrandTheme brand={brand}>
       <div className="flex min-h-dvh flex-col md:flex-row">
         <aside className="bg-background hidden w-full md:sticky md:top-0 md:flex md:h-dvh md:w-1/2">
-          {/* Mesmo fundo da seção FinalCTA do grupo-presencia: gradiente e decorações. */}
           <div data-brand-panel className="bg-gradient-brand text-on-dark relative flex h-full w-full overflow-hidden">
             <div
               data-decoration
@@ -44,7 +43,6 @@ export function FormShell({
               className="bg-on-dark/10 pointer-events-none absolute bottom-8 left-1/2 h-56 w-80 -translate-x-1/2 translate-y-1/4 rotate-12 rounded-[4rem]"
             />
 
-            {/* Logo no topo, rodapé no pé e título com a frase centralizados verticalmente entre os dois. */}
             <div className="relative z-10 mx-auto flex h-full w-full max-w-md flex-col px-8 py-16 md:px-12 lg:px-16 lg:py-20">
               <BrandLogo name={brand.name} domain={brand.domain} logo={brand.logoOnDark ?? brand.logo} size="md" />
               <div className="flex flex-1 flex-col justify-center py-12">
@@ -56,7 +54,7 @@ export function FormShell({
           </div>
         </aside>
         {/* O card avança sobre o gradiente: os cantos arredondados mostram a cor do brand, não o fundo da página. */}
-        <main className="shadow-card bg-card flex w-full flex-1 items-center justify-center rounded-t-2xl p-8 md:relative md:z-10 md:-ml-8 md:w-1/2 md:rounded-t-none md:rounded-l-2xl md:p-12 lg:p-16">
+        <main className="shadow-card bg-card flex w-full flex-1 items-start justify-center p-8 md:relative md:z-10 md:-ml-8 md:w-1/2 md:items-center md:rounded-l-2xl md:p-12 lg:p-16">
           <div className="w-full max-w-md">
             <div className="mb-8 flex flex-col items-center gap-2 text-center md:hidden">
               <BrandLogo name={brand.name} domain={brand.domain} logo={brand.logo} size="sm" />

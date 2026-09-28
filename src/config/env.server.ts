@@ -10,7 +10,7 @@ const schema = z.object({
   FORMS_DATA_SOURCE: z.enum(['mock', 'api']).default('mock'),
 });
 
-export type Env = z.infer<typeof schema>;
+type Env = z.infer<typeof schema>;
 
 export function parseEnv(source: Record<string, string | undefined>): Env {
   return schema.parse(source);

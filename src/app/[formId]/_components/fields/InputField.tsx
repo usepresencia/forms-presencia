@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { InputFormat } from '@/api/domain/form/Form';
+import { fieldClass } from '@/lib/_utils/styles';
 import { formatPhoneInput } from '../../_utils/phoneMask';
 
 const TYPES: Record<
@@ -16,13 +17,11 @@ const TYPES: Record<
   date: { type: 'date' },
 };
 
-const fieldClass =
-  'border-border focus:border-brand focus:ring-brand/30 w-full rounded-card border bg-transparent px-4 py-3 text-lg outline-none focus:ring-2';
-
 export function InputField({
   id,
   format,
   placeholder,
+  maxLength,
   defaultValue,
   describedBy,
   invalid,
@@ -30,6 +29,7 @@ export function InputField({
   id: string;
   format: InputFormat;
   placeholder?: string;
+  maxLength?: number;
   defaultValue?: string;
   describedBy?: string;
   invalid: boolean;
@@ -43,7 +43,7 @@ export function InputField({
         name="value"
         rows={4}
         autoFocus
-        maxLength={1000}
+        maxLength={maxLength}
         placeholder={placeholder}
         defaultValue={defaultValue}
         aria-describedby={describedBy}
@@ -60,8 +60,6 @@ export function InputField({
   }
 
   const config = TYPES[format];
-  // Mesmo limite do servidor (LIMITS.shortText) para textos livres; os demais formatos já são curtos.
-  const maxLength = format === 'short_text' || format === 'email' ? 200 : undefined;
   return (
     <input
       id={id}

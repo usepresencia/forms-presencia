@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { answerQuestionAction, goBackAction } from '@/actions/forms';
 import type { QuestionViewModel } from '@/api/presentation/form/QuestionViewModel';
-import { BackChevron } from '@/lib/_components/BackChevron';
+import { BackChevron, BackChevronSlot } from '@/lib/_components/BackChevron';
 import { QuestionField } from './QuestionField';
 import { SubmitButton } from './SubmitButton';
 
@@ -47,7 +47,11 @@ export function FormRunner({ formId, question, notice, genericError, ticket, ref
           exit={{ opacity: 0, y: -24 }}
           transition={{ duration: 0.25 }}
         >
-          {question.canGoBack ? <BackChevron action={goBackAction.bind(null, formId)} label="Voltar" /> : null}
+          {question.canGoBack ? (
+            <BackChevron action={goBackAction.bind(null, formId)} label="Voltar" />
+          ) : (
+            <BackChevronSlot />
+          )}
           <form action={answerQuestionAction.bind(null, formId)} className="flex flex-col gap-5" noValidate>
             <input type="hidden" name="questionId" value={question.id} />
             <input type="hidden" name="ticket" value={ticket} />
@@ -78,11 +82,12 @@ export function FormRunner({ formId, question, notice, genericError, ticket, ref
               ) : null}
             </div>
 
-            <QuestionField question={question} fieldId={fieldId} titleId={titleId} describedBy={describedBy} />
-
-            <p id={errorId} role="alert" aria-live="assertive" className="text-destructive min-h-5 text-sm">
-              {question.error ?? ''}
-            </p>
+            <div>
+              <QuestionField question={question} fieldId={fieldId} titleId={titleId} describedBy={describedBy} />
+              <p id={errorId} role="alert" aria-live="assertive" className="text-destructive mt-2 min-h-5 text-sm">
+                {question.error ?? ''}
+              </p>
+            </div>
 
             <div className="flex items-center gap-4">
               <SubmitButton label={question.isLast ? 'Enviar' : 'OK'} />

@@ -23,15 +23,12 @@ const load = cache(async (formId: string): Promise<FormPage> => {
   const headerStore = await headers();
   const cookieStore = await cookies();
   try {
-    return await getFormPage(
-      { repo: RepositoryFactory.forms(), codec: RepositoryFactory.sessionCodec() },
-      {
-        formId,
-        scope: RepositoryFactory.tenantResolver().resolve(headerStore.get('host')),
-        token: cookieStore.get(sessionCookieName(formId))?.value,
-        now: Date.now(),
-      },
-    );
+    return await getFormPage(RepositoryFactory.formDeps(), {
+      formId,
+      scope: RepositoryFactory.tenantResolver().resolve(headerStore.get('host')),
+      token: cookieStore.get(sessionCookieName(formId))?.value,
+      now: Date.now(),
+    });
   } catch (error) {
     if (error instanceof FormNotFoundError) notFound();
     throw error;

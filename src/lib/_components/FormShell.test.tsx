@@ -67,4 +67,15 @@ describe('FormShell', () => {
     const main = container.querySelector('main');
     expect(main).toHaveClass('md:rounded-l-2xl', 'md:-ml-8', 'md:relative', 'md:z-10');
   });
+
+  it('no celular o card começa no topo e sem cantos arredondados; no desktop fica centralizado', () => {
+    const { container } = render(
+      <FormShell brand={brand} intro={{ title: 'Diagnóstico', tagline: 'Frase' }}>
+        <p>conteúdo</p>
+      </FormShell>,
+    );
+    const main = container.querySelector('main')!;
+    expect(main).toHaveClass('items-start', 'md:items-center');
+    expect(main).not.toHaveClass('rounded-t-2xl');
+  });
 });

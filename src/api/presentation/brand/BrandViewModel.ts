@@ -1,5 +1,6 @@
 import 'server-only';
 import type { Brand, BrandThemeColors } from '@/api/domain/form/Brand';
+import { isHttpsUrl } from '@/api/domain/form/url';
 
 export interface BrandViewModel {
   tenantId: string;
@@ -56,7 +57,7 @@ function safeUrl(url: string | undefined): string | undefined {
   if (!url) return undefined;
   // Caminho relativo ao próprio app; "//" e "/\\" o navegador trata como outro domínio.
   if (url.startsWith('/')) return /^\/[\\/]/.test(url) ? undefined : url;
-  return /^https:\/\//i.test(url) ? url : undefined;
+  return isHttpsUrl(url) ? url : undefined;
 }
 
 export function toBrandViewModel(brand: Brand | null): BrandViewModel {
@@ -78,9 +79,6 @@ export function toBrandViewModel(brand: Brand | null): BrandViewModel {
       '--brand-primary': colors.primary,
       '--brand-primary-light': colors.primaryLight,
       '--brand-primary-dark': colors.primaryDark,
-      '--brand-accent': colors.accent,
-      '--brand-success': colors.success,
-      '--brand-success-light': colors.successLight,
       '--brand-on-primary': pickOnColor(colors.primary),
       // Texto sobre o gradiente da coluna esquerda, que parte do tom escuro do brand.
       '--brand-on-dark': pickOnColor(colors.primaryDark),

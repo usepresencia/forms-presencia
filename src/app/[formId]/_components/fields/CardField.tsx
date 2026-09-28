@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 import type { OptionViewModel } from '@/api/presentation/form/QuestionViewModel';
+import { cn } from '@/lib/_utils/cn';
+import { optionClass } from '@/lib/_utils/styles';
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
@@ -60,7 +62,7 @@ export function CardField({
             event.preventDefault();
             chooseAndSubmit(event.currentTarget.querySelector('input'));
           }}
-          className="border-border hover:border-brand has-[:checked]:border-brand has-[:checked]:bg-brand-light has-[:focus-visible]:ring-brand rounded-card flex cursor-pointer items-center gap-3 border px-4 py-3 transition-colors has-[:focus-visible]:ring-2"
+          className={cn(optionClass, 'has-[:focus-visible]:ring-brand has-[:focus-visible]:ring-2')}
         >
           <input
             type="radio"

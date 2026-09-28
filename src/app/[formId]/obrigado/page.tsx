@@ -16,10 +16,7 @@ export default async function ThankYouPage({ params }: { params: Promise<{ formI
   const scope = RepositoryFactory.tenantResolver().resolve((await headers()).get('host'));
   let data;
   try {
-    data = await getEnding(
-      { repo: RepositoryFactory.forms(), codec: RepositoryFactory.sessionCodec() },
-      { formId, scope },
-    );
+    data = await getEnding(RepositoryFactory.formDeps(), { formId, scope });
   } catch (error) {
     if (error instanceof FormNotFoundError) notFound();
     throw error;

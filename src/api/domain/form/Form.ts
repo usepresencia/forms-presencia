@@ -1,6 +1,6 @@
 import 'server-only';
 
-export const FORM_ID_PATTERN = /^[a-z0-9]{8}$/;
+const FORM_ID_PATTERN = /^[a-z0-9]{8}$/;
 
 export function isValidFormId(value: string): boolean {
   return FORM_ID_PATTERN.test(value);
@@ -9,7 +9,7 @@ export function isValidFormId(value: string): boolean {
 export type FormId = string;
 export type FormStatus = 'draft' | 'published' | 'closed';
 export type InputFormat = 'short_text' | 'long_text' | 'email' | 'phone' | 'number' | 'date';
-export type ContactField = 'name' | 'email' | 'phone';
+type ContactField = 'name' | 'email' | 'phone';
 
 export interface ChoiceOption {
   id: string;
@@ -82,7 +82,7 @@ export interface Form {
   ending: FormEnding;
 }
 
-export interface SubmissionMeta {
+interface SubmissionMeta {
   userAgent?: string;
   referrer?: string;
   utm?: Record<string, string>;

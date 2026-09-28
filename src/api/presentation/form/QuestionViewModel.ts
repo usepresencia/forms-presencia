@@ -1,6 +1,7 @@
 import 'server-only';
 import type { AnswerValue, InputFormat, Question } from '@/api/domain/form/Form';
-import { toRawAnswer } from '@/api/domain/form/validation/validateAnswer';
+import { isHttpsUrl } from '@/api/domain/form/url';
+import { LIMITS, toRawAnswer } from '@/api/domain/form/validation/validateAnswer';
 
 export interface OptionViewModel {
   id: string;
@@ -17,6 +18,7 @@ export interface QuestionViewModel {
   required: boolean;
   format?: InputFormat;
   placeholder?: string;
+  maxLength?: number;
   options?: OptionViewModel[];
   label?: string;
   policyUrl?: string;
@@ -49,6 +51,11 @@ function selectionHint(min?: number, max?: number): string | undefined {
   return undefined;
 }
 
+function maxLengthFor(format: InputFormat): number | undefined {
+  if (format === 'long_text') return LIMITS.longText;
+  return format === 'short_text' || format === 'email' ? LIMITS.shortText : undefined;
+}
+
 function strip<T extends object>(value: T): T {
   return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as T;
 }
@@ -71,7 +78,12 @@ export function toQuestionViewModel(
   const options = 'options' in question ? question.options.map((o) => strip({ ...o })) : undefined;
   switch (question.type) {
     case 'input':
-      return strip({ ...base, format: question.format, placeholder: question.placeholder });
+      return strip({
+        ...base,
+        format: question.format,
+        placeholder: question.placeholder,
+        maxLength: maxLengthFor(question.format),
+      });
     case 'card':
     case 'dropdown':
       return strip({ ...base, options });
@@ -81,7 +93,7 @@ export function toQuestionViewModel(
       return strip({
         ...base,
         label: question.label,
-        policyUrl: question.policyUrl && /^https:\/\//i.test(question.policyUrl) ? question.policyUrl : undefined,
+        policyUrl: isHttpsUrl(question.policyUrl) ? question.policyUrl : undefined,
       });
   }
 }

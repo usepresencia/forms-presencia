@@ -54,7 +54,6 @@ export function newSession(
   };
 }
 
-/** Sessão válida e da versão atual, ou null. */
 export function readSession(deps: FormDeps, form: Form, token: string | undefined, now: number): FormSession | null {
   const session = deps.codec.decode(token, form.id, now);
   return session && session.formVersion === form.version ? session : null;

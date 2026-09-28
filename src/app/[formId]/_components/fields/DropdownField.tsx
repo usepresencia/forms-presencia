@@ -5,6 +5,7 @@ import { Check, ChevronDown } from 'lucide-react';
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
 import type { OptionViewModel } from '@/api/presentation/form/QuestionViewModel';
 import { cn } from '@/lib/_utils/cn';
+import { fieldClass } from '@/lib/_utils/styles';
 
 interface DropdownFieldProps {
   id: string;
@@ -13,10 +14,6 @@ interface DropdownFieldProps {
   describedBy?: string;
   invalid: boolean;
 }
-
-/** Estilo de campo do web-presencia (inputClass), com a cor do brand no foco. */
-const fieldClass =
-  'w-full rounded-lg border border-border bg-card px-4 py-3 text-lg text-foreground focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20';
 
 function subscribeNoop(): () => void {
   return () => {};

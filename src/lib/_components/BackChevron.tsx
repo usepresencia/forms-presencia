@@ -1,9 +1,16 @@
 import { ChevronLeft } from 'lucide-react';
 
+const slotClass = 'mb-2 h-10';
+
+/** Mesma altura do chevron, para o título não mudar de posição nas telas sem voltar. */
+export function BackChevronSlot() {
+  return <div data-back-slot aria-hidden="true" className={slotClass} />;
+}
+
 /** Chevron de voltar no topo à esquerda: um formulário próprio, para funcionar sem JavaScript. */
 export function BackChevron({ action, label }: { action: () => Promise<void>; label: string }) {
   return (
-    <form action={action} className="mb-4">
+    <form action={action} className={slotClass}>
       <button
         type="submit"
         aria-label={label}

@@ -12,6 +12,21 @@ const checkbox: Question = {
 };
 
 describe('toQuestionViewModel', () => {
+  it('input de texto leva o mesmo limite de caracteres que o servidor valida', () => {
+    const input = (format: 'short_text' | 'long_text' | 'email' | 'phone'): Question => ({
+      id: 'q',
+      type: 'input',
+      format,
+      title: 'T',
+      required: true,
+    });
+    const ctx = { index: 0, total: 1 };
+    expect(toQuestionViewModel(input('short_text'), ctx).maxLength).toBe(200);
+    expect(toQuestionViewModel(input('email'), ctx).maxLength).toBe(200);
+    expect(toQuestionViewModel(input('long_text'), ctx).maxLength).toBe(1000);
+    expect(toQuestionViewModel(input('phone'), ctx)).not.toHaveProperty('maxLength');
+  });
+
   it('não expõe regras nem contactField, só dica e navegação', () => {
     const vm = toQuestionViewModel(checkbox, { index: 0, total: 3 });
     expect(vm).toEqual({

@@ -33,6 +33,7 @@ describe('FormRunner', () => {
           required: true,
           value: 'ana@',
           error: 'Digite um e-mail válido.',
+          maxLength: 200,
           canGoBack: true,
           isLast: false,
         }}
@@ -76,6 +77,10 @@ describe('FormRunner', () => {
     await userEvent.type(input, '11987654321');
     expect(input).toHaveValue('(11) 98765-4321');
     expect(screen.queryByRole('button', { name: /voltar/i })).not.toBeInTheDocument();
+    // Sem voltar, o espaço do chevron continua reservado: o título não muda de altura entre perguntas.
+    expect(document.querySelector('[data-back-slot]')).toHaveClass('h-10', 'mb-2');
+    // O erro fica colado ao campo, no mesmo bloco.
+    expect(screen.getByRole('alert').parentElement).toContainElement(input);
   });
 
   it('card: tecla B escolhe a segunda opção e envia', async () => {
