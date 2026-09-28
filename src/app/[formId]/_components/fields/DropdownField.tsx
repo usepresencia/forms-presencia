@@ -1,0 +1,60 @@
+'use client';
+
+import { useState, useSyncExternalStore } from 'react';
+import type { OptionViewModel } from '@/api/presentation/form/QuestionViewModel';
+
+function subscribeNoop(): () => void {
+  return () => {};
+}
+
+export function DropdownField({
+  id,
+  options,
+  defaultValue,
+  describedBy,
+}: {
+  id: string;
+  options: OptionViewModel[];
+  defaultValue?: string;
+  describedBy?: string;
+}) {
+  const [filter, setFilter] = useState('');
+  // A busca só aparece no navegador; sem JavaScript fica o <select> nativo.
+  const enhanced = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false,
+  );
+  const visible = options.filter(
+    (o) => o.id === defaultValue || o.label.toLowerCase().includes(filter.trim().toLowerCase()),
+  );
+  return (
+    <div className="flex flex-col gap-3">
+      {enhanced && options.length > 6 ? (
+        <input
+          type="search"
+          aria-label="Buscar opção"
+          placeholder="Buscar..."
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+          className="border-border rounded-card border px-4 py-2"
+        />
+      ) : null}
+      <select
+        id={id}
+        name="value"
+        autoFocus
+        defaultValue={defaultValue ?? ''}
+        aria-describedby={describedBy}
+        className="border-border focus:border-brand rounded-card w-full border bg-transparent px-4 py-3 text-lg"
+      >
+        <option value="">Selecione</option>
+        {visible.map((option) => (
+          <option key={option.id} value={option.id}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
