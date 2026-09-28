@@ -11,7 +11,7 @@ export function SubmitButton({ label }: { label: string }) {
       type="submit"
       disabled={pending}
       aria-busy={pending}
-      className={cn(brandButtonClass, 'text-on-brand disabled:opacity-60')}
+      className={cn(brandButtonClass, 'disabled:opacity-60')}
     >
       {pending ? 'Enviando...' : label}
     </button>

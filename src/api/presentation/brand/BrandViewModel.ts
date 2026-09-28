@@ -22,9 +22,6 @@ export const DEFAULT_BRAND: Brand = {
       primary: '#f26a10',
       primaryLight: '#fff5ed',
       primaryDark: '#c2410c',
-      accent: '#f26a10',
-      success: '#16a34a',
-      successLight: '#dcfce7',
     },
   },
 };
@@ -79,7 +76,6 @@ export function toBrandViewModel(brand: Brand | null): BrandViewModel {
       '--brand-primary': colors.primary,
       '--brand-primary-light': colors.primaryLight,
       '--brand-primary-dark': colors.primaryDark,
-      '--brand-on-primary': pickOnColor(colors.primary),
       // Texto sobre o gradiente da coluna esquerda, que parte do tom escuro do brand.
       '--brand-on-dark': pickOnColor(colors.primaryDark),
     },

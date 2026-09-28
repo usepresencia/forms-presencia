@@ -4,9 +4,6 @@ export interface BrandThemeColors {
   primary: string;
   primaryLight: string;
   primaryDark: string;
-  accent: string;
-  success: string;
-  successLight: string;
 }
 
 export interface Brand {

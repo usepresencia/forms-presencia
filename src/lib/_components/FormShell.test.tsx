@@ -15,14 +15,14 @@ const brand = {
 };
 
 describe('FormShell', () => {
-  it('rodapé da coluna esquerda numa linha só, separado por bolinha', () => {
+  it('rodapé da coluna esquerda com o Powered by Presencia', () => {
     render(
       <FormShell brand={brand} intro={{ title: 'Diagnóstico', tagline: 'Frase' }}>
         <p>conteúdo</p>
       </FormShell>,
     );
     const year = new Date().getFullYear();
-    expect(screen.getByText(`© ${year} Presencia · Feito com Presencia`)).toBeInTheDocument();
+    expect(screen.getByText(`© ${year} Powered by Presencia`)).toBeInTheDocument();
   });
 
   it('coluna esquerda com gradiente do brand e decorações, sem máscara', () => {

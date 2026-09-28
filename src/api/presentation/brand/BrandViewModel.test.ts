@@ -26,9 +26,6 @@ describe('toBrandViewModel', () => {
         primary: '#0f766e',
         primaryLight: 'invalida',
         primaryDark: '#115e59',
-        accent: '#0d9488',
-        success: '#16a34a',
-        successLight: '#dcfce7',
       },
     },
   };
@@ -39,7 +36,6 @@ describe('toBrandViewModel', () => {
       '--brand-primary': '#0f766e',
       '--brand-primary-light': DEFAULT_BRAND.theme.colors.primaryLight,
       '--brand-primary-dark': '#115e59',
-      '--brand-on-primary': '#ffffff',
       '--brand-on-dark': '#ffffff',
     });
     expect(vm.logo).toEqual({ url: 'https://cdn.clinica.com/logo.png', alt: 'Clínica' });

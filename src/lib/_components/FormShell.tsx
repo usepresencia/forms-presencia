@@ -49,7 +49,7 @@ export function FormShell({
                 <h1 className="text-3xl font-bold tracking-tight">{intro.title}</h1>
                 <p className="mt-4 text-lg opacity-85">{intro.tagline}</p>
               </div>
-              <p className="text-sm opacity-75">{`© ${year} ${brand.name} · Feito com Presencia`}</p>
+              <p className="text-sm opacity-75">{`© ${year} Powered by Presencia`}</p>
             </div>
           </div>
         </aside>

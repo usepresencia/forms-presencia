@@ -50,6 +50,7 @@ describe('FormRunner', () => {
     expect(container.querySelector('input[name="ticket"]')).toHaveValue('tk');
     expect(container.querySelector('input[name="utm_source"]')).toHaveValue('ig');
     expect(container.querySelector('input[name="website"]')).toHaveAttribute('tabindex', '-1');
+    expect(screen.getByRole('button', { name: 'OK' })).toHaveClass('bg-brand', 'text-brand-light');
     const back = screen.getByRole('button', { name: 'Voltar' });
     expect(back.querySelector('svg.lucide-chevron-left')).not.toBeNull();
     // O chevron vem antes do título da pergunta, no topo à esquerda.

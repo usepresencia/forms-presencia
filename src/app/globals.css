@@ -11,7 +11,6 @@
   --color-brand: var(--brand-primary);
   --color-brand-light: var(--brand-primary-light);
   --color-brand-dark: var(--brand-primary-dark);
-  --color-on-brand: var(--brand-on-primary);
   --color-on-dark: var(--brand-on-dark);
   --radius-card: var(--radius);
   --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
