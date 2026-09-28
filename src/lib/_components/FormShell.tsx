@@ -23,12 +23,9 @@ export function FormShell({
             </div>
             <h1 className="text-foreground text-3xl font-bold tracking-tight">{intro.title}</h1>
             <p className="text-muted-foreground mt-4 text-lg">{intro.tagline}</p>
-            <div className="text-muted-foreground mt-auto flex flex-col gap-1 pt-12 text-sm">
-              <span>
-                © {year} {brand.name}
-              </span>
-              <span>Feito com Presencia</span>
-            </div>
+            <p className="text-muted-foreground mt-auto pt-12 text-sm">
+              {`© ${year} ${brand.name} · Feito com Presencia`}
+            </p>
           </div>
         </aside>
         <main className="shadow-card bg-card flex w-full flex-1 items-center justify-center rounded-t-2xl p-8 md:w-1/2 md:rounded-t-none md:rounded-l-2xl md:p-12 lg:p-16">
