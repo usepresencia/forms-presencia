@@ -2,7 +2,6 @@
   --background: hsl(240 4% 95%);
   --foreground: hsl(228 30% 8%);
   --card: #ffffff;
-  --muted: hsl(240 14% 95%);
   --muted-foreground: hsl(222 12% 48%);
   --border: hsl(216 33% 89%);
   --destructive: hsl(0 86% 60%);
@@ -12,8 +11,5 @@
   --brand-primary: #f26a10;
   --brand-primary-light: #fff5ed;
   --brand-primary-dark: #c2410c;
-  --brand-accent: #f26a10;
-  --brand-success: #16a34a;
-  --brand-success-light: #dcfce7;
-  --brand-on-primary: #000000;
+  --brand-on-dark: #ffffff;
 }
