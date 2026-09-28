@@ -41,6 +41,7 @@ describe('FormRunner', () => {
     const input = screen.getByLabelText('Qual é o seu e-mail?');
     expect(input).toHaveFocus();
     expect(input).toHaveAttribute('type', 'email');
+    expect(input).toHaveAttribute('maxlength', '200');
     expect(input).toHaveValue('ana@');
     expect(screen.getByRole('alert')).toHaveTextContent('Digite um e-mail válido.');
     const container = document.querySelector('form')!;
@@ -68,6 +69,7 @@ describe('FormRunner', () => {
       />,
     );
     const input = screen.getByLabelText('WhatsApp');
+    expect(input).not.toHaveAttribute('maxlength');
     await userEvent.type(input, '11987654321');
     expect(input).toHaveValue('(11) 98765-4321');
     expect(screen.queryByRole('button', { name: /voltar/i })).not.toBeInTheDocument();

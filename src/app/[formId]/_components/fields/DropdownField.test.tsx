@@ -20,4 +20,12 @@ describe('DropdownField', () => {
     render(<DropdownField id="f" invalid={false} options={options.slice(0, 3)} />);
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
   });
+
+  it('a busca não esconde nem limpa a opção escolhida', async () => {
+    render(<DropdownField id="f" invalid={false} options={options} />);
+    await userEvent.selectOptions(screen.getByRole('combobox'), 'o1');
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar opção' }), 'par');
+    expect(screen.getByRole('combobox')).toHaveValue('o1');
+    expect(screen.getByRole('option', { name: 'Bahia' })).toBeInTheDocument();
+  });
 });

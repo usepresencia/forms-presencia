@@ -21,6 +21,7 @@ export function DropdownField({
   invalid: boolean;
 }) {
   const [filter, setFilter] = useState('');
+  const [selected, setSelected] = useState(defaultValue ?? '');
   // A busca só aparece no navegador; sem JavaScript fica o <select> nativo.
   const enhanced = useSyncExternalStore(
     subscribeNoop,
@@ -28,7 +29,8 @@ export function DropdownField({
     () => false,
   );
   const visible = options.filter(
-    (o) => o.id === defaultValue || o.label.toLowerCase().includes(filter.trim().toLowerCase()),
+    // A opção escolhida continua na lista, senão o filtro limparia a escolha.
+    (o) => o.id === selected || o.label.toLowerCase().includes(filter.trim().toLowerCase()),
   );
   return (
     <div className="flex flex-col gap-3">
@@ -46,7 +48,8 @@ export function DropdownField({
         id={id}
         name="value"
         autoFocus
-        defaultValue={defaultValue ?? ''}
+        value={selected}
+        onChange={(e) => setSelected(e.target.value)}
         aria-describedby={describedBy}
         aria-invalid={invalid}
         className="border-border focus:border-brand rounded-card w-full border bg-transparent px-4 py-3 text-lg"

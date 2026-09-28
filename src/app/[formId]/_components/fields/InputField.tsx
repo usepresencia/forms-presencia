@@ -60,6 +60,8 @@ export function InputField({
   }
 
   const config = TYPES[format];
+  // Mesmo limite do servidor (LIMITS.shortText) para textos livres; os demais formatos já são curtos.
+  const maxLength = format === 'short_text' || format === 'email' ? 200 : undefined;
   return (
     <input
       id={id}
@@ -68,6 +70,7 @@ export function InputField({
       type={config.type}
       inputMode={config.inputMode}
       autoComplete={config.autoComplete}
+      maxLength={maxLength}
       placeholder={placeholder}
       aria-describedby={describedBy}
       aria-invalid={invalid}
