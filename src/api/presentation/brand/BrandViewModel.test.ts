@@ -1,0 +1,55 @@
+import type { Brand } from '@/api/domain/form/Brand';
+import { DEFAULT_BRAND, contrastRatio, isHexColor, pickOnColor, toBrandViewModel } from './BrandViewModel';
+
+describe('cores', () => {
+  it('isHexColor', () => {
+    expect(isHexColor('#0f766e')).toBe(true);
+    expect(isHexColor('#FFF')).toBe(false);
+    expect(isHexColor('red')).toBe(false);
+  });
+
+  it('contraste e cor sobre o primário', () => {
+    expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21, 0);
+    expect(pickOnColor('#0f766e')).toBe('#ffffff');
+    expect(pickOnColor('#fde047')).toBe('#000000');
+  });
+});
+
+describe('toBrandViewModel', () => {
+  const brand: Brand = {
+    tenantId: 't',
+    name: 'Clínica',
+    domain: 'https://clinica.com',
+    logo: { url: 'https://cdn.clinica.com/logo.png', alt: 'Clínica' },
+    theme: {
+      colors: {
+        primary: '#0f766e',
+        primaryLight: 'invalida',
+        primaryDark: '#115e59',
+        accent: '#0d9488',
+        success: '#16a34a',
+        successLight: '#dcfce7',
+      },
+    },
+  };
+
+  it('gera variáveis --brand-* com fallback por cor inválida', () => {
+    const vm = toBrandViewModel(brand);
+    expect(vm.cssVars).toEqual({
+      '--brand-primary': '#0f766e',
+      '--brand-primary-light': DEFAULT_BRAND.theme.colors.primaryLight,
+      '--brand-primary-dark': '#115e59',
+      '--brand-accent': '#0d9488',
+      '--brand-success': '#16a34a',
+      '--brand-success-light': '#dcfce7',
+      '--brand-on-primary': '#ffffff',
+    });
+    expect(vm.logo).toEqual({ url: 'https://cdn.clinica.com/logo.png', alt: 'Clínica' });
+  });
+
+  it('descarta logo com URL insegura e usa o brand padrão quando não há brand', () => {
+    expect(toBrandViewModel({ ...brand, logo: { url: 'javascript:alert(1)', alt: 'x' } }).logo).toBeUndefined();
+    expect(toBrandViewModel({ ...brand, domain: 'javascript:x' }).domain).toBe(DEFAULT_BRAND.domain);
+    expect(toBrandViewModel(null).name).toBe('Presencia');
+  });
+});
