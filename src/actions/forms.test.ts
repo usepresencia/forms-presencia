@@ -89,6 +89,22 @@ describe('answerQuestionAction', () => {
     expect(cookieStore.delete).toHaveBeenCalledWith({ name: 'fs_diag2026', path: '/diag2026' });
   });
 
+  it('formulário fechado no meio: apaga o cookie e volta para a página, que mostra o aviso', async () => {
+    answerMock.mockResolvedValue({ kind: 'closed' });
+    const error = await run(() => answerQuestionAction('diag2026', form([['questionId', 'q_nome']])));
+    expect(error.url).toBe('/diag2026');
+    expect(cookieStore.delete).toHaveBeenCalledWith({ name: 'fs_diag2026', path: '/diag2026' });
+    expect(cookieStore.set).not.toHaveBeenCalled();
+  });
+
+  it('em produção o cookie sai com secure', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    answerMock.mockResolvedValue({ kind: 'continue', token: 'novo' });
+    await run(() => answerQuestionAction('diag2026', form([['questionId', 'q_nome']])));
+    expect(cookieStore.set).toHaveBeenCalledWith('fs_diag2026', 'novo', expect.objectContaining({ secure: true }));
+    vi.unstubAllEnvs();
+  });
+
   it('formulário inexistente ou id inválido dá not-found', async () => {
     answerMock.mockRejectedValue(new FormNotFoundError());
     expect((await run(() => answerQuestionAction('diag2026', form([])))).notFound).toBe(true);

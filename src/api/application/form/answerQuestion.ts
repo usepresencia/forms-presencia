@@ -32,7 +32,8 @@ export interface AnswerInput {
 }
 
 export async function answerQuestion(deps: FormDeps, input: AnswerInput): Promise<StepOutcome> {
-  const form = await loadForm(deps.repo, input.formId, input.scope, false);
+  const form = await loadForm(deps.repo, input.formId, input.scope, true);
+  if (form.status === 'closed') return { kind: 'closed' };
   let session = readSession(deps, form, input.token, input.now);
   // Sessão criada nesta requisição sem ticket válido: o tempo de preenchimento é desconhecido.
   let untimed = false;
@@ -95,7 +96,7 @@ async function submit(
   session.submitAttempts += 1;
   if (session.submitAttempts > MAX_SUBMIT_ATTEMPTS) {
     session.flash = { questionId: form.questions[session.currentIndex].id, error: TOO_MANY_ATTEMPTS_MESSAGE };
-    return { kind: 'continue', token: encodeSession(deps, session, input.now) };
+    return { kind: 'continue', token: encodeAfterSubmitFailure(deps, form, session, input.now) };
   }
 
   // Robôs: finge sucesso para não ensinar o que foi detectado.
@@ -105,7 +106,7 @@ async function submit(
     // pede confirmação em vez de fingir sucesso e perder a resposta de uma pessoa.
     if (untimed) {
       session.flash = { questionId: form.questions[session.currentIndex].id, notice: CONFIRM_NOTICE };
-      return { kind: 'continue', token: encodeSession(deps, session, input.now) };
+      return { kind: 'continue', token: encodeAfterSubmitFailure(deps, form, session, input.now) };
     }
     return { kind: 'done' };
   }
@@ -116,7 +117,7 @@ async function submit(
     if (!check.ok) {
       session.currentIndex = i;
       session.flash = { questionId: question.id, error: check.message };
-      return { kind: 'continue', token: encodeSession(deps, session, input.now) };
+      return { kind: 'continue', token: encodeAfterSubmitFailure(deps, form, session, input.now) };
     }
   }
 
@@ -134,4 +135,21 @@ async function submit(
     },
   });
   return { kind: 'done' };
+}
+
+/**
+ * Nos caminhos em que o envio não conclui, a sessão leva a resposta da última pergunta.
+ * Se isso estourar o cookie, descarta essa resposta e pede para resumi-la.
+ */
+function encodeAfterSubmitFailure(deps: FormDeps, form: Form, session: FormSession, now: number): string {
+  try {
+    return encodeSession(deps, session, now);
+  } catch (error) {
+    if (!(error instanceof SessionTooLargeError)) throw error;
+    const last = form.questions[form.questions.length - 1];
+    delete session.answers[last.id];
+    session.currentIndex = form.questions.length - 1;
+    session.flash = { questionId: last.id, error: TOO_LONG_MESSAGE };
+    return encodeSession(deps, session, now);
+  }
 }

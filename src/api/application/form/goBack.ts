@@ -14,7 +14,8 @@ export async function goBack(
   deps: FormDeps,
   input: { formId: string; scope: HostScope; token?: string; now: number },
 ): Promise<StepOutcome> {
-  const form = await loadForm(deps.repo, input.formId, input.scope, false);
+  const form = await loadForm(deps.repo, input.formId, input.scope, true);
+  if (form.status === 'closed') return { kind: 'closed' };
   let session = readSession(deps, form, input.token, input.now);
   if (!session) {
     session = newSession(form, input.now);

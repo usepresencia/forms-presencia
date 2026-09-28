@@ -251,6 +251,44 @@ describe('answerQuestion', () => {
   });
 });
 
+describe('bordas do envio', () => {
+  it('cookie estourado num caminho de falha do envio vira mensagem de resposta longa', async () => {
+    const longText = (id: string) => ({
+      id,
+      type: 'input' as const,
+      format: 'long_text' as const,
+      title: 't',
+      required: true,
+    });
+    let format: 'long_text' | 'email' = 'long_text';
+    const d = deps((f) => ({ ...f, questions: [{ ...longText('q0'), format }, longText('q1')] }));
+    const first = await answer(d, undefined, 'q0', 'a'.repeat(1000));
+    const token = first.kind === 'continue' ? first.token : '';
+    format = 'email';
+    const out = await answer(d, token, 'q1', 'ç'.repeat(1000));
+    expect(out.kind).toBe('continue');
+    const s = session(out.kind === 'continue' ? out.token : '');
+    expect(s.flash?.error).toBe(TOO_LONG_MESSAGE);
+    expect(s.answers).not.toHaveProperty('q1');
+    expect(mockSubmissions().size).toBe(0);
+  });
+
+  it('formulário fechado durante o preenchimento devolve closed em vez de não encontrado', async () => {
+    const d = deps((f) => ({ ...f, status: 'closed' }));
+    expect(await answer(d, undefined, 'q_nome', 'Ana')).toEqual({ kind: 'closed' });
+    expect(await goBack(d, { formId: 'diag2026', scope: platform, now: T0 })).toEqual({ kind: 'closed' });
+  });
+
+  it('voltar na primeira pergunta fica nela; com token inválido recomeça com aviso', async () => {
+    const d = deps();
+    const first = await goBack(d, { formId: 'diag2026', scope: platform, now: T0 });
+    const s = session(first.kind === 'continue' ? first.token : '');
+    expect(s.currentIndex).toBe(0);
+    const invalid = await goBack(d, { formId: 'diag2026', scope: platform, token: 'lixo', now: T0 });
+    expect(session(invalid.kind === 'continue' ? invalid.token : '').flash?.notice).toBe(RESTART_NOTICE);
+  });
+});
+
 describe('goBack e getEnding', () => {
   it('voltar preserva a resposta anterior', async () => {
     const d = deps();

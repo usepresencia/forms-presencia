@@ -32,9 +32,10 @@ async function runStep(formId: string, step: (ctx: StepContext) => Promise<StepO
       token: cookieStore.get(cookieName)?.value,
       userAgent: headerStore.get('user-agent') ?? undefined,
     });
-    if (outcome.kind === 'done') {
+    if (outcome.kind === 'done' || outcome.kind === 'closed') {
       cookieStore.delete({ name: cookieName, path: `/${formId}` });
-      redirect(`/${formId}/obrigado`);
+      // Fechado no meio do preenchimento: a página mostra o aviso de formulário fechado.
+      redirect(outcome.kind === 'done' ? `/${formId}/obrigado` : `/${formId}`);
     }
     cookieStore.set(cookieName, outcome.token, {
       httpOnly: true,
