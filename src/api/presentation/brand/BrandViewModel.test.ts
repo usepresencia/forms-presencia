@@ -56,4 +56,13 @@ describe('toBrandViewModel', () => {
     expect(toBrandViewModel({ ...brand, logo: { url: '//evil.com/x.png', alt: 'x' } }).logo).toBeUndefined();
     expect(toBrandViewModel({ ...brand, logo: { url: '/brand/ok.png', alt: 'x' } }).logo?.url).toBe('/brand/ok.png');
   });
+
+  it('logo para fundo escuro passa pela mesma checagem de URL', () => {
+    const withDark = { ...brand, logoOnDark: { url: '/brand/branca.png', alt: 'Clínica' } };
+    expect(toBrandViewModel(withDark).logoOnDark).toEqual({ url: '/brand/branca.png', alt: 'Clínica' });
+    expect(
+      toBrandViewModel({ ...brand, logoOnDark: { url: '//evil.com/x.png', alt: 'x' } }).logoOnDark,
+    ).toBeUndefined();
+    expect(toBrandViewModel(null).logoOnDark?.url).toBe('/brand/presencia-logo-white.png');
+  });
 });

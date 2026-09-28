@@ -2,7 +2,7 @@
 import { render, screen } from '@testing-library/react';
 
 vi.mock('next/image', () => ({
-  default: ({ alt }: { alt: string }) => <span data-testid="logo">{alt}</span>,
+  default: ({ alt, src }: { alt: string; src: string }) => <img alt={alt} src={src} />,
 }));
 
 import { FormShell } from './FormShell';
@@ -39,5 +39,22 @@ describe('FormShell', () => {
     expect(panel.querySelectorAll('[data-decoration]').length).toBe(4);
     panel.querySelectorAll('[data-decoration]').forEach((el) => expect(el).toHaveAttribute('aria-hidden', 'true'));
     expect(screen.getByRole('heading', { level: 1, name: 'Diagnóstico' })).toBeInTheDocument();
+  });
+
+  it('coluna esquerda usa a logo para fundo escuro; o topo do celular, a logo normal', () => {
+    const { container } = render(
+      <FormShell
+        brand={{
+          ...brand,
+          logo: { url: '/brand/presencia-logo.png', alt: 'Presencia' },
+          logoOnDark: { url: '/brand/presencia-logo-white.png', alt: 'Presencia' },
+        }}
+        intro={{ title: 'Diagnóstico', tagline: 'Frase' }}
+      >
+        <p>conteúdo</p>
+      </FormShell>,
+    );
+    expect(container.querySelector('aside img')).toHaveAttribute('src', '/brand/presencia-logo-white.png');
+    expect(container.querySelector('main img')).toHaveAttribute('src', '/brand/presencia-logo.png');
   });
 });

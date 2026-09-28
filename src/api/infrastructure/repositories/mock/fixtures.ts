@@ -8,6 +8,7 @@ export const mockBrands: Brand[] = [
     name: 'Presencia',
     domain: 'https://presencia.com.br',
     logo: { url: '/brand/presencia-logo.png', alt: 'Presencia' },
+    logoOnDark: { url: '/brand/presencia-logo-white.png', alt: 'Presencia' },
     theme: {
       colors: {
         primary: '#f26a10',

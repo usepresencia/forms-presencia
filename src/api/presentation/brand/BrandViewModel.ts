@@ -6,6 +6,7 @@ export interface BrandViewModel {
   name: string;
   domain: string;
   logo?: { url: string; alt: string };
+  logoOnDark?: { url: string; alt: string };
   cssVars: Record<string, string>;
 }
 
@@ -14,6 +15,7 @@ export const DEFAULT_BRAND: Brand = {
   name: 'Presencia',
   domain: 'https://presencia.com.br',
   logo: { url: '/brand/presencia-logo.png', alt: 'Presencia' },
+  logoOnDark: { url: '/brand/presencia-logo-white.png', alt: 'Presencia' },
   theme: {
     colors: {
       primary: '#f26a10',
@@ -65,11 +67,13 @@ export function toBrandViewModel(brand: Brand | null): BrandViewModel {
     colors[key] = isHexColor(value) ? value : DEFAULT_BRAND.theme.colors[key];
   }
   const logoUrl = safeUrl(source.logo?.url);
+  const logoOnDarkUrl = safeUrl(source.logoOnDark?.url);
   return {
     tenantId: source.tenantId,
     name: source.name,
     domain: safeUrl(source.domain) ?? DEFAULT_BRAND.domain,
     ...(logoUrl ? { logo: { url: logoUrl, alt: source.logo?.alt || source.name } } : {}),
+    ...(logoOnDarkUrl ? { logoOnDark: { url: logoOnDarkUrl, alt: source.logoOnDark?.alt || source.name } } : {}),
     cssVars: {
       '--brand-primary': colors.primary,
       '--brand-primary-light': colors.primaryLight,

@@ -16,5 +16,7 @@ export interface Brand {
   /** Site do tenant; o logo da coluna esquerda leva para cá. */
   domain: string;
   logo?: { url: string; alt: string };
+  /** Versão do logo para o gradiente da coluna esquerda; sem ela, usa o logo normal. */
+  logoOnDark?: { url: string; alt: string };
   theme: { colors: BrandThemeColors };
 }

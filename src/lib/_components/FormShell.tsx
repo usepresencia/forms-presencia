@@ -46,7 +46,7 @@ export function FormShell({
 
             {/* Logo no topo, rodapé no pé e título com a frase centralizados verticalmente entre os dois. */}
             <div className="relative z-10 mx-auto flex h-full w-full max-w-md flex-col px-8 py-16 md:px-12 lg:px-16 lg:py-20">
-              <BrandLogo name={brand.name} domain={brand.domain} logo={brand.logo} size="md" />
+              <BrandLogo name={brand.name} domain={brand.domain} logo={brand.logoOnDark ?? brand.logo} size="md" />
               <div className="flex flex-1 flex-col justify-center py-12">
                 <h1 className="text-3xl font-bold tracking-tight">{intro.title}</h1>
                 <p className="mt-4 text-lg opacity-85">{intro.tagline}</p>
