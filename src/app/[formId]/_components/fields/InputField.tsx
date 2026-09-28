@@ -25,12 +25,14 @@ export function InputField({
   placeholder,
   defaultValue,
   describedBy,
+  invalid,
 }: {
   id: string;
   format: InputFormat;
   placeholder?: string;
   defaultValue?: string;
   describedBy?: string;
+  invalid: boolean;
 }) {
   const [value, setValue] = useState(format === 'phone' ? formatPhoneInput(defaultValue ?? '') : (defaultValue ?? ''));
 
@@ -45,6 +47,7 @@ export function InputField({
         placeholder={placeholder}
         defaultValue={defaultValue}
         aria-describedby={describedBy}
+        aria-invalid={invalid}
         className={fieldClass}
         onKeyDown={(event) => {
           if (event.key === 'Enter' && !event.shiftKey) {
@@ -67,6 +70,7 @@ export function InputField({
       autoComplete={config.autoComplete}
       placeholder={placeholder}
       aria-describedby={describedBy}
+      aria-invalid={invalid}
       className={fieldClass}
       value={value}
       onChange={(event) => setValue(format === 'phone' ? formatPhoneInput(event.target.value) : event.target.value)}

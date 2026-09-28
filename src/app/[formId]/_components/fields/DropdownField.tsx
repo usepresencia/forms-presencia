@@ -12,11 +12,13 @@ export function DropdownField({
   options,
   defaultValue,
   describedBy,
+  invalid,
 }: {
   id: string;
   options: OptionViewModel[];
   defaultValue?: string;
   describedBy?: string;
+  invalid: boolean;
 }) {
   const [filter, setFilter] = useState('');
   // A busca só aparece no navegador; sem JavaScript fica o <select> nativo.
@@ -46,6 +48,7 @@ export function DropdownField({
         autoFocus
         defaultValue={defaultValue ?? ''}
         aria-describedby={describedBy}
+        aria-invalid={invalid}
         className="border-border focus:border-brand rounded-card w-full border bg-transparent px-4 py-3 text-lg"
       >
         <option value="">Selecione</option>

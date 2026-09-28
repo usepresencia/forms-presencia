@@ -6,10 +6,14 @@ export function ToggleField({
   label,
   policyUrl,
   defaultValue,
+  describedBy,
+  invalid,
 }: {
   label: string;
   policyUrl?: string;
   defaultValue?: string;
+  describedBy?: string;
+  invalid: boolean;
 }) {
   const [on, setOn] = useState(defaultValue === 'on');
   return (
@@ -23,6 +27,8 @@ export function ToggleField({
           autoFocus
           checked={on}
           aria-checked={on}
+          aria-describedby={describedBy}
+          aria-invalid={invalid}
           onChange={(e) => setOn(e.target.checked)}
           className="peer sr-only"
         />

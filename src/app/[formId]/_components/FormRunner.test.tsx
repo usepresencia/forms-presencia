@@ -17,6 +17,10 @@ describe('FormRunner', () => {
     HTMLFormElement.prototype.requestSubmit = vi.fn();
   });
 
+  beforeEach(() => {
+    vi.mocked(HTMLFormElement.prototype.requestSubmit).mockClear();
+  });
+
   it('input: foco no campo, campos ocultos e erro anunciado', () => {
     render(
       <FormRunner
@@ -111,5 +115,73 @@ describe('FormRunner', () => {
     expect(screen.getByRole('button', { name: 'Enviar' })).toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'Aceito' })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Vamos recomeçar.');
+  });
+
+  const cardQuestion = {
+    id: 'q_seg',
+    type: 'card' as const,
+    title: 'Segmento',
+    required: true,
+    options: [
+      { id: 'salao', label: 'Salão' },
+      { id: 'clinica', label: 'Clínica' },
+      { id: 'estetica', label: 'Estética' },
+    ],
+    canGoBack: false,
+    isLast: false,
+  };
+
+  it('card: atalho com Ctrl, Cmd ou Alt não escolhe nem envia', async () => {
+    render(<FormRunner {...base} question={cardQuestion} />);
+    await userEvent.keyboard('{Control>}c{/Control}');
+    await userEvent.keyboard('{Meta>}b{/Meta}');
+    expect(screen.getByRole('radio', { name: /estética/i })).not.toBeChecked();
+    expect(HTMLFormElement.prototype.requestSubmit).not.toHaveBeenCalled();
+  });
+
+  it('card: setas só navegam; clique envia', async () => {
+    render(<FormRunner {...base} question={cardQuestion} />);
+    await userEvent.keyboard('{ArrowDown}');
+    expect(HTMLFormElement.prototype.requestSubmit).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByText('Estética'));
+    expect(screen.getByRole('radio', { name: /estética/i })).toBeChecked();
+    expect(HTMLFormElement.prototype.requestSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it('grupos de escolha têm nome e ficam ligados à dica e ao erro', () => {
+    render(
+      <FormRunner
+        {...base}
+        question={{ ...cardQuestion, type: 'checkbox', title: 'Canais', hint: 'Escolha até 3.', error: 'Escolha 1.' }}
+      />,
+    );
+    const group = screen.getByRole('group', { name: 'Canais' });
+    expect(group).toHaveAttribute('aria-describedby', expect.stringContaining('error-q_seg'));
+    expect(group).toHaveAttribute('aria-describedby', expect.stringContaining('hint-q_seg'));
+    expect(group).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('card tem nome no radiogroup; input e toggle marcam aria-invalid', () => {
+    const { unmount } = render(<FormRunner {...base} question={{ ...cardQuestion, error: 'Escolha.' }} />);
+    expect(screen.getByRole('radiogroup', { name: 'Segmento' })).toHaveAttribute('aria-invalid', 'true');
+    unmount();
+    render(
+      <FormRunner
+        {...base}
+        question={{
+          id: 'q_t',
+          type: 'toggle',
+          title: 'Aceite',
+          label: 'Aceito',
+          required: true,
+          error: 'Aceite para continuar.',
+          canGoBack: false,
+          isLast: true,
+        }}
+      />,
+    );
+    const toggle = screen.getByRole('switch', { name: 'Aceito' });
+    expect(toggle).toHaveAttribute('aria-invalid', 'true');
+    expect(toggle).toHaveAttribute('aria-describedby', 'error-q_t');
   });
 });

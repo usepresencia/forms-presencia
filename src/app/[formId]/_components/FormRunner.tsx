@@ -20,6 +20,7 @@ export function FormRunner({ formId, question, notice, genericError, ticket, ref
   const fieldId = `field-${question.id}`;
   const errorId = `error-${question.id}`;
   const hintId = `hint-${question.id}`;
+  const titleId = `title-${question.id}`;
   const describedBy =
     [question.error ? errorId : null, question.hint ? hintId : null].filter(Boolean).join(' ') || undefined;
   const labelledByTitle = question.type === 'input' || question.type === 'dropdown';
@@ -59,11 +60,13 @@ export function FormRunner({ formId, question, notice, genericError, ticket, ref
 
             <div>
               {labelledByTitle ? (
-                <label htmlFor={fieldId} className="text-foreground block text-2xl font-semibold">
+                <label id={titleId} htmlFor={fieldId} className="text-foreground block text-2xl font-semibold">
                   {question.title}
                 </label>
               ) : (
-                <h2 className="text-foreground text-2xl font-semibold">{question.title}</h2>
+                <h2 id={titleId} className="text-foreground text-2xl font-semibold">
+                  {question.title}
+                </h2>
               )}
               {question.description ? <p className="text-muted-foreground mt-2">{question.description}</p> : null}
               {question.hint ? (
@@ -73,7 +76,7 @@ export function FormRunner({ formId, question, notice, genericError, ticket, ref
               ) : null}
             </div>
 
-            <QuestionField question={question} fieldId={fieldId} describedBy={describedBy} />
+            <QuestionField question={question} fieldId={fieldId} titleId={titleId} describedBy={describedBy} />
 
             <p id={errorId} role="alert" aria-live="assertive" className="text-destructive min-h-5 text-sm">
               {question.error ?? ''}

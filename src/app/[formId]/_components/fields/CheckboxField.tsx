@@ -1,8 +1,26 @@
 import type { OptionViewModel } from '@/api/presentation/form/QuestionViewModel';
 
-export function CheckboxField({ options, defaultValue }: { options: OptionViewModel[]; defaultValue?: string[] }) {
+export function CheckboxField({
+  options,
+  defaultValue,
+  labelledBy,
+  describedBy,
+  invalid,
+}: {
+  options: OptionViewModel[];
+  defaultValue?: string[];
+  labelledBy: string;
+  describedBy?: string;
+  invalid: boolean;
+}) {
   return (
-    <div className="flex flex-col gap-3">
+    <div
+      role="group"
+      aria-labelledby={labelledBy}
+      aria-describedby={describedBy}
+      aria-invalid={invalid}
+      className="flex flex-col gap-3"
+    >
       {options.map((option, index) => (
         <label
           key={option.id}

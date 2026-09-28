@@ -11,12 +11,15 @@ const multiple = (value: string | string[] | undefined) => (Array.isArray(value)
 export function QuestionField({
   question,
   fieldId,
+  titleId,
   describedBy,
 }: {
   question: QuestionViewModel;
   fieldId: string;
+  titleId: string;
   describedBy?: string;
 }) {
+  const invalid = Boolean(question.error);
   switch (question.type) {
     case 'input':
       return (
@@ -26,12 +29,29 @@ export function QuestionField({
           placeholder={question.placeholder}
           defaultValue={single(question.value)}
           describedBy={describedBy}
+          invalid={invalid}
         />
       );
     case 'card':
-      return <CardField options={question.options ?? []} defaultValue={single(question.value)} />;
+      return (
+        <CardField
+          options={question.options ?? []}
+          defaultValue={single(question.value)}
+          labelledBy={titleId}
+          describedBy={describedBy}
+          invalid={invalid}
+        />
+      );
     case 'checkbox':
-      return <CheckboxField options={question.options ?? []} defaultValue={multiple(question.value)} />;
+      return (
+        <CheckboxField
+          options={question.options ?? []}
+          defaultValue={multiple(question.value)}
+          labelledBy={titleId}
+          describedBy={describedBy}
+          invalid={invalid}
+        />
+      );
     case 'dropdown':
       return (
         <DropdownField
@@ -39,6 +59,7 @@ export function QuestionField({
           options={question.options ?? []}
           defaultValue={single(question.value)}
           describedBy={describedBy}
+          invalid={invalid}
         />
       );
     case 'toggle':
@@ -47,6 +68,8 @@ export function QuestionField({
           label={question.label ?? ''}
           policyUrl={question.policyUrl}
           defaultValue={single(question.value)}
+          describedBy={describedBy}
+          invalid={invalid}
         />
       );
   }
