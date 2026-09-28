@@ -87,3 +87,19 @@ describe('displayValue', () => {
     expect(displayValue(q, undefined)).toBeUndefined();
   });
 });
+
+describe('policyUrl', () => {
+  it('só passa URL https', () => {
+    const toggle = (policyUrl: string): Question => ({
+      id: 'q',
+      type: 'toggle',
+      title: 't',
+      required: true,
+      label: 'Aceito',
+      policyUrl,
+    });
+    expect(toQuestionViewModel(toggle('https://x.com/p'), { index: 0, total: 1 }).policyUrl).toBe('https://x.com/p');
+    expect(toQuestionViewModel(toggle('http://x.com/p'), { index: 0, total: 1 })).not.toHaveProperty('policyUrl');
+    expect(toQuestionViewModel(toggle('javascript:alert(1)'), { index: 0, total: 1 })).not.toHaveProperty('policyUrl');
+  });
+});

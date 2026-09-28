@@ -51,5 +51,8 @@ describe('toBrandViewModel', () => {
     expect(toBrandViewModel({ ...brand, logo: { url: 'javascript:alert(1)', alt: 'x' } }).logo).toBeUndefined();
     expect(toBrandViewModel({ ...brand, domain: 'javascript:x' }).domain).toBe(DEFAULT_BRAND.domain);
     expect(toBrandViewModel(null).name).toBe('Presencia');
+    expect(toBrandViewModel({ ...brand, logo: { url: '/\\evil.com/x.png', alt: 'x' } }).logo).toBeUndefined();
+    expect(toBrandViewModel({ ...brand, logo: { url: '//evil.com/x.png', alt: 'x' } }).logo).toBeUndefined();
+    expect(toBrandViewModel({ ...brand, logo: { url: '/brand/ok.png', alt: 'x' } }).logo?.url).toBe('/brand/ok.png');
   });
 });

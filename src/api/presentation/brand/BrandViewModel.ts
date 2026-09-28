@@ -52,7 +52,8 @@ export function pickOnColor(background: string): '#000000' | '#ffffff' {
 
 function safeUrl(url: string | undefined): string | undefined {
   if (!url) return undefined;
-  if (url.startsWith('/') && !url.startsWith('//')) return url;
+  // Caminho relativo ao próprio app; "//" e "/\\" o navegador trata como outro domínio.
+  if (url.startsWith('/')) return /^\/[\\/]/.test(url) ? undefined : url;
   return /^https:\/\//i.test(url) ? url : undefined;
 }
 

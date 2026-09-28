@@ -78,6 +78,10 @@ export function toQuestionViewModel(
     case 'checkbox':
       return strip({ ...base, options, hint: selectionHint(question.minSelected, question.maxSelected) });
     case 'toggle':
-      return strip({ ...base, label: question.label, policyUrl: question.policyUrl });
+      return strip({
+        ...base,
+        label: question.label,
+        policyUrl: question.policyUrl && /^https:\/\//i.test(question.policyUrl) ? question.policyUrl : undefined,
+      });
   }
 }
