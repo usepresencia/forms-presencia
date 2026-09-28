@@ -65,7 +65,7 @@ export function encodeSession(deps: FormDeps, session: FormSession, now: number)
     return deps.codec.encode(session, now);
   } catch (error) {
     if (!(error instanceof SessionTooLargeError) || !session.flash?.value) throw error;
-    const { value: _value, ...flash } = session.flash;
+    const { value: _omitted, ...flash } = session.flash;
     return deps.codec.encode({ ...session, flash }, now);
   }
 }
