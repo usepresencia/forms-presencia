@@ -17,6 +17,8 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
+# Sessão em até 3 cookies (~11,5 KB) mais UTMs e cookies de marketing: o padrão de 16 KB fica apertado.
+ENV NODE_OPTIONS=--max-http-header-size=32768
 ENV HOSTNAME=0.0.0.0
 RUN apk add --no-cache curl
 RUN addgroup --system --gid 1001 nodejs
