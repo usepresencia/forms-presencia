@@ -1,5 +1,6 @@
 import type { Question } from '@/api/domain/form/Form';
-import { displayValue, formatPhoneDisplay, toQuestionViewModel } from './QuestionViewModel';
+import { formatPhoneBR } from '@/api/domain/form/formatPhone';
+import { displayValue, toQuestionViewModel } from './QuestionViewModel';
 
 const checkbox: Question = {
   id: 'q_canais',
@@ -93,7 +94,7 @@ describe('displayValue', () => {
   it('telefone gravado aparece formatado', () => {
     const phone: Question = { id: 'q', type: 'input', format: 'phone', title: 't', required: true };
     expect(displayValue(phone, '+5511987654321')).toBe('(11) 98765-4321');
-    expect(formatPhoneDisplay('+552134567890')).toBe('(21) 3456-7890');
+    expect(formatPhoneBR('+552134567890')).toBe('(21) 3456-7890');
   });
 
   it('outros valores passam pelo formato bruto', () => {

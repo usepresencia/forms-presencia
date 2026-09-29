@@ -2,16 +2,20 @@ import 'server-only';
 import type { FormDeps } from '@/api/application/form/common';
 import type { FormRepository } from '@/api/domain/form/FormRepository';
 import { getEnv } from '@/config/env.server';
+import { getFormsFirestore } from '../firebase/firestore';
 import { FormSessionCodec } from '../session/FormSessionCodec';
 import { HostTenantResolver } from '../tenant/HostTenantResolver';
+import { FirestoreFormRepository } from './firestore/FirestoreFormRepository';
 import { MockFormRepository } from './mock/MockFormRepository';
 import { mockCustomDomains } from './mock/fixtures';
 
 export const RepositoryFactory = {
   forms(): FormRepository {
-    if (getEnv().FORMS_DATA_SOURCE === 'api') {
+    const source = getEnv().FORMS_DATA_SOURCE;
+    if (source === 'api') {
       throw new Error('FORMS_DATA_SOURCE=api depende da integração com a api-presencia');
     }
+    if (source === 'firestore') return new FirestoreFormRepository(getFormsFirestore());
     return new MockFormRepository();
   },
 

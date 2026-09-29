@@ -10,6 +10,8 @@ const submission = (nonce: string): FormSubmission => ({
   formVersion: 1,
   nonce,
   answers: {},
+  items: [],
+  contact: {},
   submittedAt: '2026-09-28T12:00:00.000Z',
   meta: {},
 });

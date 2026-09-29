@@ -1,4 +1,5 @@
 import 'server-only';
+import type { SubmissionContact, SubmissionItem } from './submissionSnapshot';
 
 const FORM_ID_PATTERN = /^[a-z0-9]{8}$/;
 
@@ -95,6 +96,9 @@ export interface FormSubmission {
   /** Chave de idempotência: reenvio com o mesmo nonce é ignorado. */
   nonce: string;
   answers: Record<string, AnswerValue>;
+  /** Retrato legível na ordem das perguntas, para a lista e o PDF do admin. */
+  items: SubmissionItem[];
+  contact: SubmissionContact;
   submittedAt: string;
   meta: SubmissionMeta;
 }
