@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "format:check": "prettier '**/*.{css,ts,tsx,js,json,md,yml}' --check",
     "prepare": "husky",
-    "release": "standard-version"
+    "release": "standard-version",
+    "seed:firestore": "tsx --conditions=react-server scripts/seed-firestore.ts"
   },
   "dependencies": {
     "clsx": "^2.1.1",
@@ -49,6 +50,7 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "standard-version": "^9.5.0",
     "tailwindcss": "^4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.70.1",
     "vitest": "^4.1.11"
