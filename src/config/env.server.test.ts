@@ -16,4 +16,32 @@ describe('parseEnv', () => {
     expect(() => parseEnv({})).toThrow();
     expect(() => parseEnv({ FORMS_SESSION_SECRET: Buffer.alloc(16).toString('base64') })).toThrow();
   });
+  it('firestore exige projeto e, fora do emulador, as credenciais', () => {
+    const base = { FORMS_SESSION_SECRET: secret, FORMS_DATA_SOURCE: 'firestore' };
+    expect(() => parseEnv(base)).toThrow(/FIREBASE_PROJECT_ID/);
+    expect(() => parseEnv({ ...base, FIREBASE_PROJECT_ID: 'p' })).toThrow(/FIREBASE_CLIENT_EMAIL/);
+    expect(parseEnv({ ...base, FIREBASE_PROJECT_ID: 'p', FIRESTORE_EMULATOR_HOST: 'localhost:8080' })).toMatchObject({
+      FORMS_DATA_SOURCE: 'firestore',
+    });
+    expect(
+      parseEnv({
+        ...base,
+        FIREBASE_PROJECT_ID: 'p',
+        FIREBASE_CLIENT_EMAIL: 'sa@p.iam.gserviceaccount.com',
+        FIREBASE_PRIVATE_KEY: 'chave',
+      }),
+    ).toMatchObject({ FIREBASE_PROJECT_ID: 'p' });
+  });
+
+  it('variáveis do Firebase vazias no .env contam como ausentes', () => {
+    const env = parseEnv({
+      FORMS_SESSION_SECRET: secret,
+      FIREBASE_PROJECT_ID: '',
+      FIREBASE_CLIENT_EMAIL: '',
+      FIREBASE_PRIVATE_KEY: '',
+      FIRESTORE_EMULATOR_HOST: '',
+    });
+    expect(env.FIREBASE_CLIENT_EMAIL).toBeUndefined();
+    expect(env.FIRESTORE_EMULATOR_HOST).toBeUndefined();
+  });
 });
