@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { parseStoredForm, toDomainForm } from './storedForm';
+import { parseStoredForm } from './storedForm';
+
+const toDomainForm = (id: string, data: unknown, now: number) => {
+  const result = parseStoredForm(id, data, now);
+  return 'form' in result ? result.form : null;
+};
 
 const NOW = Date.parse('2026-09-28T15:00:00.000Z');
 const ts = (iso: string) => ({ toDate: () => new Date(iso) });

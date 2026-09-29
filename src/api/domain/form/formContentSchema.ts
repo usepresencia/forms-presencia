@@ -1,12 +1,11 @@
 import 'server-only';
 import { z } from 'zod';
 
-export const FORM_LIMITS = { questions: 50, options: 20, title: 200, text: 500, label: 120 } as const;
+const FORM_LIMITS = { questions: 50, options: 20, title: 200, text: 500, label: 120 } as const;
 
 const INPUT_FORMATS = ['short_text', 'long_text', 'email', 'phone', 'number', 'date'] as const;
 const CONTACT_FIELDS = ['name', 'email', 'phone'] as const;
 
-/** Formato de pergunta que cada campo de contato exige. */
 const CONTACT_FIELD_FORMAT = { name: 'short_text', email: 'email', phone: 'phone' } as const;
 
 const QUESTION_ID_PATTERN = /^q_[a-z0-9]{6}$/;
@@ -134,4 +133,3 @@ export const formContentSchema = z
   });
 
 export type FormContentInput = z.input<typeof formContentSchema>;
-export type FormContent = z.output<typeof formContentSchema>;

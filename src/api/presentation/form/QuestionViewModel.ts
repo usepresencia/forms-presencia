@@ -30,11 +30,9 @@ export interface QuestionViewModel {
   isLast: boolean;
 }
 
-export const formatPhoneDisplay = formatPhoneBR;
-
 export function displayValue(question: Question, stored: AnswerValue | undefined): string | string[] | undefined {
   if (question.type === 'input' && question.format === 'phone' && typeof stored === 'string') {
-    return formatPhoneDisplay(stored);
+    return formatPhoneBR(stored);
   }
   return toRawAnswer(stored);
 }

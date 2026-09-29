@@ -40,8 +40,3 @@ export function parseStoredForm(id: string, data: unknown, now: number): { form:
     },
   };
 }
-
-export function toDomainForm(id: string, data: unknown, now: number): Form | null {
-  const result = parseStoredForm(id, data, now);
-  return 'form' in result ? result.form : null;
-}
