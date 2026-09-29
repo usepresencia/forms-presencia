@@ -3,7 +3,7 @@ import { Timestamp, type Firestore } from 'firebase-admin/firestore';
 import type { Brand } from '@/api/domain/form/Brand';
 import type { Form, FormId, FormSubmission } from '@/api/domain/form/Form';
 import type { FormRepository } from '@/api/domain/form/FormRepository';
-import { toDomainForm } from './storedForm';
+import { parseStoredForm } from './storedForm';
 
 export const FORMS_COLLECTION = 'forms';
 export const RESPONSES_COLLECTION = 'responses';
@@ -24,9 +24,10 @@ export class FirestoreFormRepository implements FormRepository {
   async findById(id: FormId): Promise<Form | null> {
     const snap = await this.db.collection(FORMS_COLLECTION).doc(id).get();
     if (!snap.exists) return null;
-    const form = toDomainForm(id, snap.data(), this.now());
-    if (!form) console.error(`[forms] documento de formulário inválido: ${id}`);
-    return form;
+    const result = parseStoredForm(id, snap.data(), this.now());
+    if ('form' in result) return result.form;
+    console.error(`[forms] documento de formulário inválido: ${id} (campos: ${result.issues.join(', ')})`);
+    return null;
   }
 
   /** Marca por tenant fica para a API; null faz o toBrandViewModel usar a da Presencia. */

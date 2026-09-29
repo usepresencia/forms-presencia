@@ -44,4 +44,19 @@ describe('parseEnv', () => {
     expect(env.FIREBASE_CLIENT_EMAIL).toBeUndefined();
     expect(env.FIRESTORE_EMULATOR_HOST).toBeUndefined();
   });
+
+  it('variável do Firebase malformada não derruba o modo mock', () => {
+    expect(parseEnv({ FORMS_SESSION_SECRET: secret, FIREBASE_CLIENT_EMAIL: 'xxx' })).toMatchObject({
+      FORMS_DATA_SOURCE: 'mock',
+    });
+    expect(() =>
+      parseEnv({
+        FORMS_SESSION_SECRET: secret,
+        FORMS_DATA_SOURCE: 'firestore',
+        FIREBASE_PROJECT_ID: 'p',
+        FIREBASE_CLIENT_EMAIL: 'xxx',
+        FIREBASE_PRIVATE_KEY: 'chave',
+      }),
+    ).toThrow(/FIREBASE_CLIENT_EMAIL/);
+  });
 });

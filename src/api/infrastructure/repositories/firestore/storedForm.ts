@@ -17,21 +17,31 @@ const metaSchema = z.object({
 
 /**
  * Documento `forms/{id}` como o domínio entende. O prazo vencido vira `closed` aqui, na leitura:
- * não há rotina agendada. Documento fora do contrato devolve null (vira not-found).
+ * não há rotina agendada. Documento fora do contrato devolve os campos que falharam (sem os valores).
  */
-export function toDomainForm(id: string, data: unknown, now: number): Form | null {
+export function parseStoredForm(id: string, data: unknown, now: number): { form: Form } | { issues: string[] } {
   const meta = metaSchema.safeParse(data);
   const content = formContentSchema.safeParse(data);
-  if (!meta.success || !content.success) return null;
+  if (!meta.success || !content.success) {
+    const issues = [...(meta.success ? [] : meta.error.issues), ...(content.success ? [] : content.error.issues)];
+    return { issues: [...new Set(issues.map((issue) => issue.path.join('.') || '(documento)'))] };
+  }
   const closesAt = meta.data.closesAt?.toDate().getTime();
   const expired = meta.data.status === 'published' && closesAt !== undefined && now > closesAt;
   return {
-    id,
-    tenantId: meta.data.tenantId,
-    version: meta.data.version,
-    status: expired ? 'closed' : meta.data.status,
-    intro: content.data.intro,
-    questions: content.data.questions,
-    ending: content.data.ending,
+    form: {
+      id,
+      tenantId: meta.data.tenantId,
+      version: meta.data.version,
+      status: expired ? 'closed' : meta.data.status,
+      intro: content.data.intro,
+      questions: content.data.questions,
+      ending: content.data.ending,
+    },
   };
+}
+
+export function toDomainForm(id: string, data: unknown, now: number): Form | null {
+  const result = parseStoredForm(id, data, now);
+  return 'form' in result ? result.form : null;
 }

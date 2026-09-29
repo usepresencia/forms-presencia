@@ -14,7 +14,8 @@ const schema = z
     FORMS_PLATFORM_HOSTS: z.string().default('forms.presencia.com.br,localhost'),
     FORMS_DATA_SOURCE: z.enum(['mock', 'firestore', 'api']).default('mock'),
     FIREBASE_PROJECT_ID: optionalVar(z.string().min(1)),
-    FIREBASE_CLIENT_EMAIL: optionalVar(z.string().email()),
+    // O formato só é conferido com firestore: um valor sobrando no .env não derruba o modo mock.
+    FIREBASE_CLIENT_EMAIL: optionalVar(z.string().min(1)),
     FIREBASE_PRIVATE_KEY: optionalVar(z.string().min(1)),
     FIRESTORE_EMULATOR_HOST: optionalVar(z.string().min(1)),
   })
@@ -28,6 +29,13 @@ const schema = z
       });
     }
     // No emulador as credenciais são ignoradas; fora dele, sem elas nada funciona.
+    if (env.FIREBASE_CLIENT_EMAIL && !z.string().email().safeParse(env.FIREBASE_CLIENT_EMAIL).success) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['FIREBASE_CLIENT_EMAIL'],
+        message: 'FIREBASE_CLIENT_EMAIL deve ser o e-mail da conta de serviço',
+      });
+    }
     if (!env.FIRESTORE_EMULATOR_HOST && (!env.FIREBASE_CLIENT_EMAIL || !env.FIREBASE_PRIVATE_KEY)) {
       ctx.addIssue({
         code: 'custom',

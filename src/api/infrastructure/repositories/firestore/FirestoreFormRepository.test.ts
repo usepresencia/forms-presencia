@@ -54,7 +54,7 @@ describe('FirestoreFormRepository', () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     const invalid = fakeDb({ data: { ...storedDoc, questions: [] } });
     expect(await new FirestoreFormRepository(invalid.db, () => NOW).findById('diag2026')).toBeNull();
-    expect(log).toHaveBeenCalledWith('[forms] documento de formulário inválido: diag2026');
+    expect(log).toHaveBeenCalledWith('[forms] documento de formulário inválido: diag2026 (campos: questions)');
     log.mockRestore();
   });
 

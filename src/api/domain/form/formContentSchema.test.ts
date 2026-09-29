@@ -61,6 +61,10 @@ describe('formContentSchema', () => {
     }
   });
 
+  it('fixtures com os ids no formato novo estão na versão 2 (sessões dos ids antigos recomeçam com aviso)', () => {
+    for (const form of mockForms) expect(form.version, form.id).toBe(2);
+  });
+
   it('campos opcionais vazios somem do resultado', () => {
     const parsed = formContentSchema.parse(
       content({

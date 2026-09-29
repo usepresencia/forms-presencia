@@ -62,16 +62,24 @@ describe('sessionCookies', () => {
     expect(readSessionToken(store, 'diag2026')).toBe('novo');
   });
 
-  it('só apaga pedaço que existe, para não mandar cabeçalho à toa', () => {
+  it('apaga sempre os pedaços não usados, mesmo que não tenham vindo na requisição', () => {
+    // Outra aba pode ter gravado mais pedaços depois desta requisição sair do navegador.
     const store = fakeStore();
     writeSessionToken(store, 'diag2026', 'novo');
-    expect(store.delete).not.toHaveBeenCalled();
+    expect(store.delete).toHaveBeenCalledWith({ name: 'fs_diag2026_1', path: '/diag2026' });
+    expect(store.delete).toHaveBeenCalledWith({ name: 'fs_diag2026_2', path: '/diag2026' });
   });
 
   it('pedaço do meio faltando: lê só até onde há sequência (o codec recusa o resto)', () => {
     const store = fakeStore({ fs_diag2026: 'a', fs_diag2026_2: 'c' });
     expect(readSessionToken(store, 'diag2026')).toBe('a');
     expect(readSessionToken(fakeStore(), 'diag2026')).toBeUndefined();
+  });
+
+  it('sem o primeiro pedaço mas com os outros: token inválido, para a sessão recomeçar com aviso', () => {
+    const token = readSessionToken(fakeStore({ fs_diag2026_1: 'b', fs_diag2026_2: 'c' }), 'diag2026');
+    expect(token).toBeDefined();
+    expect(token).not.toBe('bc');
   });
 
   it('limpar apaga os três', () => {

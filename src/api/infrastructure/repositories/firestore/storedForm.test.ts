@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toDomainForm } from './storedForm';
+import { parseStoredForm, toDomainForm } from './storedForm';
 
 const NOW = Date.parse('2026-09-28T15:00:00.000Z');
 const ts = (iso: string) => ({ toDate: () => new Date(iso) });
@@ -54,5 +54,10 @@ describe('toDomainForm', () => {
 
   it('dado que não é objeto vira null', () => {
     expect(toDomainForm('diag2026', undefined, NOW)).toBeNull();
+  });
+
+  it('documento inválido diz quais campos falharam, sem os valores', () => {
+    const result = parseStoredForm('diag2026', doc({ status: 'archived', questions: [] }), NOW);
+    expect(result).toEqual({ issues: ['status', 'questions'] });
   });
 });

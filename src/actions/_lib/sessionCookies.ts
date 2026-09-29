@@ -33,15 +33,19 @@ export function splitToken(token: string): string[] {
   return chunks;
 }
 
+// Nunca é um token válido: faz o codec recusar a sessão e a página mostrar o aviso de recomeço.
+const BROKEN_SESSION = '!';
+
 /** Junta os pedaços em sequência; um buraco no meio encerra a leitura e o codec recusa o token. */
 export function readSessionToken(store: CookieReader, formId: string): string | undefined {
-  let token = '';
-  for (const name of chunkCookieNames(formId)) {
-    const value = store.get(name)?.value;
+  const [first, ...rest] = chunkCookieNames(formId).map((name) => store.get(name)?.value);
+  if (!first) return rest.some(Boolean) ? BROKEN_SESSION : undefined;
+  let token = first;
+  for (const value of rest) {
     if (!value) break;
     token += value;
   }
-  return token || undefined;
+  return token;
 }
 
 export function writeSessionToken(store: CookieWriter, formId: string, token: string): void {
@@ -56,7 +60,8 @@ export function writeSessionToken(store: CookieWriter, formId: string, token: st
   };
   chunkCookieNames(formId).forEach((name, index) => {
     if (index < chunks.length) store.set(name, chunks[index], options);
-    else if (store.get(name)) store.delete({ name, path });
+    // Apaga mesmo sem ter vindo na requisição: outra aba pode ter gravado mais pedaços.
+    else store.delete({ name, path });
   });
 }
 

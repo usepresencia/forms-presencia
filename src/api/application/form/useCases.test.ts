@@ -173,9 +173,9 @@ describe('answerQuestion', () => {
       flash: { questionId: 'q_nome01', notice: RESTART_NOTICE },
     });
     const v1 = await answer(deps(), undefined, 'q_nome01', 'Ana');
-    const bumped = deps((f) => ({ ...f, version: 2 }));
+    const bumped = deps((f) => ({ ...f, version: 3 }));
     const out2 = await answer(bumped, v1.kind === 'continue' ? v1.token : '', 'q_email1', 'ana@empresa.com');
-    expect(session(out2.kind === 'continue' ? out2.token : '')).toMatchObject({ formVersion: 2, currentIndex: 0 });
+    expect(session(out2.kind === 'continue' ? out2.token : '')).toMatchObject({ formVersion: 3, currentIndex: 0 });
   });
 
   it('estouro do cookie mantém a sessão com mensagem de resposta longa', async () => {
@@ -207,7 +207,7 @@ describe('answerQuestion', () => {
     expect(saved).toMatchObject({
       formId: 'diag2026',
       tenantId: 'tenant-presencia',
-      formVersion: 1,
+      formVersion: 2,
       answers: { q_nome01: 'Ana' },
       meta: { userAgent: 'UA', utm: { utm_source: 'ig' }, referrer: 'https://ig.com' },
     });

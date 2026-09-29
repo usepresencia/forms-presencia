@@ -45,7 +45,7 @@ export const mockForms: Form[] = [
   {
     id: 'diag2026',
     tenantId: 'tenant-presencia',
-    version: 1,
+    version: 2,
     status: 'published',
     intro: {
       title: 'Diagnóstico do seu negócio',
@@ -146,7 +146,7 @@ export const mockForms: Form[] = [
   {
     id: 'demo2026',
     tenantId: 'tenant-demo',
-    version: 1,
+    version: 2,
     status: 'published',
     intro: { title: 'Agende sua avaliação', tagline: 'Deixe seu contato e retornamos ainda hoje.' },
     questions: [
@@ -159,7 +159,7 @@ export const mockForms: Form[] = [
   {
     id: 'fech2026',
     tenantId: 'tenant-presencia',
-    version: 1,
+    version: 2,
     status: 'closed',
     intro: { title: 'Lista de espera', tagline: 'As vagas desta turma já foram preenchidas.' },
     questions: [{ id: 'q_nome01', type: 'input', format: 'short_text', title: 'Qual é o seu nome?', required: true }],
