@@ -55,6 +55,28 @@ function session(token: string) {
 
 beforeEach(() => mockSubmissions().clear());
 
+// Perguntas de texto longo o bastante para estourar os 3 cookies da sessão (11.400 caracteres).
+const LONG_QUESTIONS = 10;
+const longText = (id: string) => ({
+  id,
+  type: 'input' as const,
+  format: 'long_text' as const,
+  title: 't',
+  required: true,
+});
+
+/** Índice da primeira resposta longa que não cabe mais na sessão. */
+async function overflowIndex(): Promise<number> {
+  const d = deps((f) => ({ ...f, questions: Array.from({ length: LONG_QUESTIONS }, (_, i) => longText(`q${i}`)) }));
+  let token: string | undefined;
+  for (let i = 0; i < LONG_QUESTIONS - 1; i++) {
+    const out = await answer(d, token, `q${i}`, 'ç'.repeat(1000));
+    token = out.kind === 'continue' ? out.token : token;
+    if (session(token!).flash?.error) return i;
+  }
+  throw new Error('a sessão não estourou; aumente LONG_QUESTIONS');
+}
+
 describe('getFormPage', () => {
   it('sem sessão mostra a primeira pergunta e emite ticket', async () => {
     const page = await getFormPage(deps(), { formId: 'diag2026', scope: platform, now: T0 });
@@ -159,17 +181,11 @@ describe('answerQuestion', () => {
   it('estouro do cookie mantém a sessão com mensagem de resposta longa', async () => {
     const d = deps((f) => ({
       ...f,
-      questions: Array.from({ length: 5 }, (_, i) => ({
-        id: `q${i}`,
-        type: 'input' as const,
-        format: 'long_text' as const,
-        title: 't',
-        required: true,
-      })),
+      questions: Array.from({ length: LONG_QUESTIONS }, (_, i) => longText(`q${i}`)),
     }));
     let token: string | undefined;
     let s = undefined as ReturnType<typeof session> | undefined;
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < LONG_QUESTIONS - 1; i++) {
       const out = await answer(d, token, `q${i}`, 'ç'.repeat(1000));
       token = out.kind === 'continue' ? out.token : token;
       s = session(token!);
@@ -265,23 +281,26 @@ describe('answerQuestion', () => {
 
 describe('bordas do envio', () => {
   it('cookie estourado num caminho de falha do envio vira mensagem de resposta longa', async () => {
-    const longText = (id: string) => ({
-      id,
-      type: 'input' as const,
-      format: 'long_text' as const,
-      title: 't',
-      required: true,
-    });
+    // A resposta que estoura o cookie vira a última pergunta, e o envio falha na revalidação.
+    const last = await overflowIndex();
     let format: 'long_text' | 'email' = 'long_text';
-    const d = deps((f) => ({ ...f, questions: [{ ...longText('q0'), format }, longText('q1')] }));
-    const first = await answer(d, undefined, 'q0', 'a'.repeat(1000));
-    const token = first.kind === 'continue' ? first.token : '';
+    const d = deps((f) => ({
+      ...f,
+      questions: Array.from({ length: last + 1 }, (_, i) =>
+        i === 0 ? { ...longText('q0'), format } : longText(`q${i}`),
+      ),
+    }));
+    let token: string | undefined;
+    for (let i = 0; i < last; i++) {
+      const step = await answer(d, token, `q${i}`, 'ç'.repeat(1000));
+      token = step.kind === 'continue' ? step.token : token;
+    }
     format = 'email';
-    const out = await answer(d, token, 'q1', 'ç'.repeat(1000));
+    const out = await answer(d, token, `q${last}`, 'ç'.repeat(1000));
     expect(out.kind).toBe('continue');
     const s = session(out.kind === 'continue' ? out.token : '');
     expect(s.flash?.error).toBe(TOO_LONG_MESSAGE);
-    expect(s.answers).not.toHaveProperty('q1');
+    expect(s.answers).not.toHaveProperty(`q${last}`);
     expect(mockSubmissions().size).toBe(0);
   });
 

@@ -5,7 +5,8 @@ import { SessionTooLargeError } from '@/api/domain/form/errors';
 
 const IV_LENGTH = 12;
 const TAG_LENGTH = 16;
-export const MAX_TOKEN_LENGTH = 3800;
+/** 3 cookies de 3.800 caracteres (ver src/actions/_lib/sessionCookies.ts). */
+export const MAX_TOKEN_LENGTH = 11_400;
 
 /**
  * Cifra e autentica com AES-256-GCM. O formId entra como dado associado, então um

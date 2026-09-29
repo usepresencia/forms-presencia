@@ -50,7 +50,7 @@ async function run(fn: () => Promise<void>) {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  cookieStore.get.mockReturnValue({ value: 'old' });
+  cookieStore.get.mockImplementation((name: string) => (name === 'fs_diag2026' ? { value: 'old' } : undefined));
 });
 
 describe('answerQuestionAction', () => {
