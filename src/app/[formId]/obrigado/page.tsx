@@ -11,6 +11,7 @@ import { requestOrigin } from '@/lib/_utils/requestOrigin';
 import { buildFormMetadata } from '../_utils/formMetadata';
 import { AutoRedirect } from './_components/AutoRedirect';
 import { RestartButton } from './_components/RestartButton';
+import { publicHost } from '@/lib/_utils/publicHost';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +20,7 @@ type Params = Promise<{ formId: string }>;
 /** Memorizado por requisição: generateMetadata e a página compartilham o mesmo resultado. */
 const load = cache(async (formId: string) => {
   if (!isValidFormId(formId)) notFound();
-  const scope = RepositoryFactory.tenantResolver().resolve((await headers()).get('host'));
+  const scope = RepositoryFactory.tenantResolver().resolve(publicHost(await headers()));
   try {
     return await getEnding(RepositoryFactory.formDeps(), { formId, scope });
   } catch (error) {
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     formId,
     brandName: data.brand.name,
     intro: data.intro,
-    origin: requestOrigin(headerStore.get('host'), headerStore.get('x-forwarded-proto')),
+    origin: requestOrigin(publicHost(headerStore), headerStore.get('x-forwarded-proto')),
     icon: data.brand.logo?.url,
   });
 }

@@ -125,6 +125,18 @@ describe('answerQuestionAction', () => {
   });
 });
 
+describe('host público atrás do proxy', () => {
+  it('redirect da server action remontado em localhost: o tenant vem do x-forwarded-host', async () => {
+    headerStore.set('host', '0.0.0.0:3000');
+    headerStore.set('x-forwarded-host', 'forms.presencia.com.br');
+    answerMock.mockResolvedValue({ kind: 'continue', token: 'novo' });
+    await run(() => answerQuestionAction('diag2026', form([['questionId', 'q_nome01']])));
+    expect(answerMock.mock.calls[0][1]).toMatchObject({ scope: { mode: 'platform' } });
+    headerStore.set('host', 'localhost:3000');
+    headerStore.delete('x-forwarded-host');
+  });
+});
+
 describe('goBackAction', () => {
   it('grava o cookie e volta para a página', async () => {
     const error = await run(() => goBackAction('diag2026'));

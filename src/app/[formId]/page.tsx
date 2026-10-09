@@ -13,6 +13,7 @@ import { requestOrigin } from '@/lib/_utils/requestOrigin';
 import { ClosedNotice } from './_components/ClosedNotice';
 import { FormRunner } from './_components/FormRunner';
 import { buildFormMetadata } from './_utils/formMetadata';
+import { publicHost } from '@/lib/_utils/publicHost';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,7 +28,7 @@ const load = cache(async (formId: string): Promise<FormPage> => {
   try {
     return await getFormPage(RepositoryFactory.formDeps(), {
       formId,
-      scope: RepositoryFactory.tenantResolver().resolve(headerStore.get('host')),
+      scope: RepositoryFactory.tenantResolver().resolve(publicHost(headerStore)),
       token: readSessionToken(cookieStore, formId),
       now: Date.now(),
     });
@@ -45,7 +46,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     formId: page.formId,
     brandName: page.brand.name,
     intro: page.intro,
-    origin: requestOrigin(headerStore.get('host'), headerStore.get('x-forwarded-proto')),
+    origin: requestOrigin(publicHost(headerStore), headerStore.get('x-forwarded-proto')),
     icon: page.brand.logo?.url,
   });
 }
