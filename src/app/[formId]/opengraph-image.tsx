@@ -7,6 +7,7 @@ import { isValidFormId } from '@/api/domain/form/Form';
 import { FormNotFoundError } from '@/api/domain/form/errors';
 import { loadLogoDataUri } from '@/api/infrastructure/brand/loadLogo';
 import { RepositoryFactory } from '@/api/infrastructure/repositories/RepositoryFactory';
+import { publicHost } from '@/lib/_utils/publicHost';
 
 export const alt = 'Prévia do formulário';
 export const size = { width: 1200, height: 630 };
@@ -16,7 +17,7 @@ export const contentType = 'image/png';
 export default async function Image({ params }: { params: Promise<{ formId: string }> }) {
   const { formId } = await params;
   if (!isValidFormId(formId)) notFound();
-  const scope = RepositoryFactory.tenantResolver().resolve((await headers()).get('host'));
+  const scope = RepositoryFactory.tenantResolver().resolve(publicHost(await headers()));
   let share;
   try {
     share = await getFormShare(RepositoryFactory.formDeps(), { formId, scope });

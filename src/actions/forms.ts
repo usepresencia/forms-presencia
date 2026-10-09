@@ -12,6 +12,7 @@ import { FormNotFoundError } from '@/api/domain/form/errors';
 import { RepositoryFactory } from '@/api/infrastructure/repositories/RepositoryFactory';
 import { readRawAnswer, readText, readUtm } from './_lib/request';
 import { clearSessionToken, readSessionToken, writeSessionToken } from './_lib/sessionCookies';
+import { publicHost } from '@/lib/_utils/publicHost';
 
 interface StepContext {
   deps: FormDeps;
@@ -27,7 +28,7 @@ async function runStep(formId: string, step: (ctx: StepContext) => Promise<StepO
     const cookieStore = await cookies();
     const outcome = await step({
       deps: RepositoryFactory.formDeps(),
-      scope: RepositoryFactory.tenantResolver().resolve(headerStore.get('host')),
+      scope: RepositoryFactory.tenantResolver().resolve(publicHost(headerStore)),
       token: readSessionToken(cookieStore, formId),
       userAgent: headerStore.get('user-agent') ?? undefined,
     });
