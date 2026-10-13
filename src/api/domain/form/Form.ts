@@ -9,7 +9,7 @@ export function isValidFormId(value: string): boolean {
 
 export type FormId = string;
 export type FormStatus = 'draft' | 'published' | 'closed';
-export type InputFormat = 'short_text' | 'long_text' | 'email' | 'phone' | 'number' | 'date';
+export type InputFormat = 'short_text' | 'long_text' | 'email' | 'phone' | 'cpf' | 'cnpj' | 'number' | 'date';
 type ContactField = 'name' | 'email' | 'phone';
 
 export interface ChoiceOption {

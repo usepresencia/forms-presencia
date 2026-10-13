@@ -2,6 +2,8 @@ import 'server-only';
 import { z } from 'zod';
 import type { AnswerValue, CheckboxQuestion, InputQuestion, Question } from '../Form';
 
+import { isValidCNPJ, isValidCPF } from './validateCpfCnpj';
+
 export type RawAnswer = string | string[] | undefined;
 export type AnswerResult = { ok: true; value: AnswerValue | undefined } | { ok: false; message: string };
 
@@ -11,6 +13,8 @@ const MSG = {
   required: 'Esta pergunta é obrigatória.',
   email: 'Digite um e-mail válido, como nome@empresa.com.',
   phone: 'Digite um telefone com DDD, como (11) 98765-4321.',
+  cpf: 'Digite um CPF válido com 11 dígitos.',
+  cnpj: 'Digite um CNPJ válido com 14 dígitos.',
   number: 'Digite um número válido.',
   date: 'Digite uma data válida.',
   tooLong: (max: number) => `Use no máximo ${max} caracteres.`,
@@ -77,6 +81,14 @@ function validateInput(q: InputQuestion, raw: RawAnswer): AnswerResult {
     case 'phone': {
       const phone = normalizePhoneBR(text);
       return phone ? { ok: true, value: phone } : fail(MSG.phone);
+    }
+    case 'cpf': {
+      const digits = text.replace(/\D/g, '');
+      return isValidCPF(digits) ? { ok: true, value: digits } : fail(MSG.cpf);
+    }
+    case 'cnpj': {
+      const digits = text.replace(/\D/g, '');
+      return isValidCNPJ(digits) ? { ok: true, value: digits } : fail(MSG.cnpj);
     }
     case 'number': {
       const normalized = text.replace(',', '.');

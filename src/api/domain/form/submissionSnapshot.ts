@@ -1,6 +1,7 @@
 import 'server-only';
 import type { AnswerValue, ChoiceOption, Question } from './Form';
 import { formatPhoneBR } from './formatPhone';
+import { formatCNPJ, formatCPF } from './validation/validateCpfCnpj';
 
 export interface SubmissionItem {
   questionId: string;
@@ -23,6 +24,8 @@ function displayOf(question: Question, value: AnswerValue | undefined): string {
   switch (question.type) {
     case 'input':
       if (question.format === 'phone' && typeof value === 'string') return formatPhoneBR(value);
+      if (question.format === 'cpf' && typeof value === 'string') return formatCPF(value);
+      if (question.format === 'cnpj' && typeof value === 'string') return formatCNPJ(value);
       if (question.format === 'date' && typeof value === 'string') {
         const [year, month, day] = value.split('-');
         return `${day}/${month}/${year}`;

@@ -8,6 +8,8 @@ const questions: Question[] = [
   { id: 'q_whats1', type: 'input', format: 'phone', title: 'WhatsApp', required: true, contactField: 'phone' },
   { id: 'q_data01', type: 'input', format: 'date', title: 'Quando', required: false },
   { id: 'q_nume01', type: 'input', format: 'number', title: 'Quantos', required: false },
+  { id: 'q_cpf001', type: 'input', format: 'cpf', title: 'CPF', required: false },
+  { id: 'q_cnpj01', type: 'input', format: 'cnpj', title: 'CNPJ', required: false },
   {
     id: 'q_segm01',
     type: 'card',
@@ -46,6 +48,8 @@ describe('buildSubmissionSnapshot', () => {
       q_whats1: '+5511987654321',
       q_data01: '2026-10-05',
       q_nume01: 12.5,
+      q_cpf001: '52998224725',
+      q_cnpj01: '11222333000181',
       q_segm01: 'o_estet1',
       q_cana01: ['o_insta1', 'o_whats1'],
       q_equi01: 'o_solo01',
@@ -57,6 +61,8 @@ describe('buildSubmissionSnapshot', () => {
       '(11) 98765-4321',
       '05/10/2026',
       '12,5',
+      '529.982.247-25',
+      '11.222.333/0001-81',
       'Estética',
       'Instagram, WhatsApp',
       'Só eu',
@@ -68,12 +74,12 @@ describe('buildSubmissionSnapshot', () => {
 
   it('pergunta sem resposta fica em branco; aceite sem resposta é Não', () => {
     const { items, contact } = buildSubmissionSnapshot(questions, {});
-    expect(items.map((item) => item.display)).toEqual(['', '', '', '', '', '', '', '', 'Não']);
+    expect(items.map((item) => item.display)).toEqual(['', '', '', '', '', '', '', '', '', '', 'Não']);
     expect(contact).toEqual({});
   });
 
   it('opção que não existe mais no formulário aparece pelo id', () => {
-    const { items } = buildSubmissionSnapshot([questions[5]], { q_segm01: 'o_sumiu1' });
+    const { items } = buildSubmissionSnapshot([questions[7]], { q_segm01: 'o_sumiu1' });
     expect(items[0].display).toBe('o_sumiu1');
   });
 });
