@@ -97,6 +97,13 @@ describe('displayValue', () => {
     expect(formatPhoneBR('+552134567890')).toBe('(21) 3456-7890');
   });
 
+  it('cpf e cnpj gravados aparecem formatados', () => {
+    const cpf: Question = { id: 'q_cpf', type: 'input', format: 'cpf', title: 't', required: true };
+    expect(displayValue(cpf, '52998224725')).toBe('529.982.247-25');
+    const cnpj: Question = { id: 'q_cnpj', type: 'input', format: 'cnpj', title: 't', required: true };
+    expect(displayValue(cnpj, '11222333000181')).toBe('11.222.333/0001-81');
+  });
+
   it('outros valores passam pelo formato bruto', () => {
     const q: Question = { id: 'q', type: 'input', format: 'number', title: 't', required: true };
     expect(displayValue(q, 12.5)).toBe('12.5');

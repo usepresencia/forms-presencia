@@ -49,6 +49,18 @@ describe('validateAnswer: input', () => {
     expect(validateAnswer(input('phone'), '(11) 98765-4321')).toEqual({ ok: true, value: '+5511987654321' });
     expect(validateAnswer(input('phone'), '123').ok).toBe(false);
   });
+
+  it('cpf valida e salva dígitos puros', () => {
+    expect(validateAnswer(input('cpf'), '529.982.247-25')).toEqual({ ok: true, value: '52998224725' });
+    expect(validateAnswer(input('cpf'), '111.111.111-11').ok).toBe(false);
+    expect(validateAnswer(input('cpf'), '12345').ok).toBe(false);
+  });
+
+  it('cnpj valida e salva dígitos puros', () => {
+    expect(validateAnswer(input('cnpj'), '11.222.333/0001-81')).toEqual({ ok: true, value: '11222333000181' });
+    expect(validateAnswer(input('cnpj'), '00.000.000/0000-00').ok).toBe(false);
+    expect(validateAnswer(input('cnpj'), '12345').ok).toBe(false);
+  });
 });
 
 describe('normalizePhoneBR', () => {

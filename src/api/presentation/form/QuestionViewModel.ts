@@ -1,6 +1,7 @@
 import 'server-only';
 import type { AnswerValue, InputFormat, Question } from '@/api/domain/form/Form';
 import { formatPhoneBR } from '@/api/domain/form/formatPhone';
+import { formatCNPJ, formatCPF } from '@/api/domain/form/validation/validateCpfCnpj';
 import { isHttpsUrl } from '@/api/domain/form/url';
 import { LIMITS, toRawAnswer } from '@/api/domain/form/validation/validateAnswer';
 
@@ -31,8 +32,10 @@ export interface QuestionViewModel {
 }
 
 export function displayValue(question: Question, stored: AnswerValue | undefined): string | string[] | undefined {
-  if (question.type === 'input' && question.format === 'phone' && typeof stored === 'string') {
-    return formatPhoneBR(stored);
+  if (question.type === 'input' && typeof stored === 'string') {
+    if (question.format === 'phone') return formatPhoneBR(stored);
+    if (question.format === 'cpf') return formatCPF(stored);
+    if (question.format === 'cnpj') return formatCNPJ(stored);
   }
   return toRawAnswer(stored);
 }
@@ -46,6 +49,8 @@ function selectionHint(min?: number, max?: number): string | undefined {
 
 function maxLengthFor(format: InputFormat): number | undefined {
   if (format === 'long_text') return LIMITS.longText;
+  if (format === 'cpf') return 14; // 000.000.000-00
+  if (format === 'cnpj') return 18; // 00.000.000/0000-00
   return format === 'short_text' || format === 'email' ? LIMITS.shortText : undefined;
 }
 

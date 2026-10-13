@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { InputFormat } from '@/api/domain/form/Form';
 import { fieldClass } from '@/lib/_utils/styles';
 import { formatPhoneInput } from '../../_utils/phoneMask';
+import { formatCnpjInput, formatCpfInput } from '../../_utils/cpfCnpjMask';
 
 const TYPES: Record<
   InputFormat,
@@ -13,6 +14,8 @@ const TYPES: Record<
   long_text: { type: 'text' },
   email: { type: 'email', inputMode: 'email', autoComplete: 'email' },
   phone: { type: 'tel', inputMode: 'tel', autoComplete: 'tel' },
+  cpf: { type: 'text', inputMode: 'numeric' },
+  cnpj: { type: 'text', inputMode: 'numeric' },
   number: { type: 'text', inputMode: 'decimal' },
   date: { type: 'date' },
 };
@@ -34,7 +37,14 @@ export function InputField({
   describedBy?: string;
   invalid: boolean;
 }) {
-  const [value, setValue] = useState(format === 'phone' ? formatPhoneInput(defaultValue ?? '') : (defaultValue ?? ''));
+  function mask(val: string): string {
+    if (format === 'phone') return formatPhoneInput(val);
+    if (format === 'cpf') return formatCpfInput(val);
+    if (format === 'cnpj') return formatCnpjInput(val);
+    return val;
+  }
+
+  const [value, setValue] = useState(mask(defaultValue ?? ''));
 
   if (format === 'long_text') {
     return (
@@ -74,7 +84,7 @@ export function InputField({
       aria-invalid={invalid}
       className={fieldClass}
       value={value}
-      onChange={(event) => setValue(format === 'phone' ? formatPhoneInput(event.target.value) : event.target.value)}
+      onChange={(event) => setValue(mask(event.target.value))}
     />
   );
 }

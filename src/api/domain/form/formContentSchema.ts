@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 const FORM_LIMITS = { questions: 50, options: 20, title: 200, text: 500, label: 120 } as const;
 
-const INPUT_FORMATS = ['short_text', 'long_text', 'email', 'phone', 'number', 'date'] as const;
+const INPUT_FORMATS = ['short_text', 'long_text', 'email', 'phone', 'cpf', 'cnpj', 'number', 'date'] as const;
 const CONTACT_FIELDS = ['name', 'email', 'phone'] as const;
 
 const CONTACT_FIELD_FORMAT = { name: 'short_text', email: 'email', phone: 'phone' } as const;
