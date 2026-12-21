@@ -100,6 +100,8 @@ export const formContentSchema = z
       title: requiredText(FORM_LIMITS.title, 'Preencha o título da tela final.'),
       description: optionalText(FORM_LIMITS.text),
       redirectUrl: optionalHttpsUrl,
+      /** Texto do link de continuar quando há PDF; sem ele vale "Continuar". */
+      redirectLabel: optionalText(FORM_LIMITS.download),
       download: downloadSchema,
     }),
   })

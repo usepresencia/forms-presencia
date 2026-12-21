@@ -65,6 +65,16 @@ describe('formContentSchema', () => {
     for (const form of mockForms) expect(form.version, form.id).toBe(2);
   });
 
+  it('redirectLabel: aparado, vazio some e passa do limite recusa', () => {
+    const parse = (redirectLabel: string) =>
+      formContentSchema.safeParse(content({ ending: { title: 'Fim', redirectLabel } }));
+    const ok = parse('  Falar com a clínica ');
+    expect(ok.success && ok.data.ending.redirectLabel).toBe('Falar com a clínica');
+    const empty = parse('');
+    expect(empty.success && empty.data.ending.redirectLabel).toBeUndefined();
+    expect(parse('x'.repeat(41)).success).toBe(false);
+  });
+
   describe('PDF da tela final', () => {
     const pdf = 'https://res.cloudinary.com/presencia/image/upload/v1/presencia/forms/tenant-soila/guia.pdf';
     const withDownload = (download: unknown) =>

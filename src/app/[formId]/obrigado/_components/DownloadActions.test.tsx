@@ -25,4 +25,10 @@ describe('DownloadActions', () => {
     rerender(<DownloadActions download={download} redirectUrl="https://soila.com/obrigado" />);
     expect(screen.getByRole('link', { name: 'Continuar' })).toHaveAttribute('href', 'https://soila.com/obrigado');
   });
+
+  it('usa o texto definido no admin para o link de continuar', () => {
+    render(<DownloadActions download={download} redirectUrl="https://soila.com" redirectLabel="Falar com a clínica" />);
+    expect(screen.getByRole('link', { name: 'Falar com a clínica' })).toHaveAttribute('href', 'https://soila.com');
+    expect(screen.queryByRole('link', { name: 'Continuar' })).toBeNull();
+  });
 });

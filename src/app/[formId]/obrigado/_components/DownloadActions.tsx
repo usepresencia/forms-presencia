@@ -6,9 +6,11 @@ import { brandButtonClass } from '@/lib/_utils/styles';
 export function DownloadActions({
   download,
   redirectUrl,
+  redirectLabel,
 }: {
   download: { url: string; label: string };
   redirectUrl?: string;
+  redirectLabel?: string;
 }) {
   return (
     <div className="mt-6 flex flex-col items-center gap-4">
@@ -22,7 +24,7 @@ export function DownloadActions({
       </a>
       {redirectUrl ? (
         <a href={redirectUrl} className="text-brand-dark text-sm underline">
-          Continuar
+          {redirectLabel || 'Continuar'}
         </a>
       ) : null}
     </div>

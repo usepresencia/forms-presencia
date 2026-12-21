@@ -71,6 +71,8 @@ export interface FormEnding {
   title: string;
   description?: string;
   redirectUrl?: string;
+  /** Texto do link "Continuar" que aparece junto do PDF. */
+  redirectLabel?: string;
   /** PDF da tela final (Cloudinary); com ele o redirecionamento deixa de ser automático. */
   download?: { url: string; label: string };
 }

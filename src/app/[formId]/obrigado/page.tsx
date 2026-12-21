@@ -55,7 +55,11 @@ export default async function ThankYouPage({ params }: { params: Params }) {
           <h2 className="text-foreground text-2xl font-semibold">{data.ending.title}</h2>
           {data.ending.description ? <p className="text-muted-foreground mt-2">{data.ending.description}</p> : null}
           {data.ending.download ? (
-            <DownloadActions download={data.ending.download} redirectUrl={data.ending.redirectUrl} />
+            <DownloadActions
+              download={data.ending.download}
+              redirectUrl={data.ending.redirectUrl}
+              redirectLabel={data.ending.redirectLabel}
+            />
           ) : data.ending.redirectUrl ? (
             <AutoRedirect url={data.ending.redirectUrl} />
           ) : null}
