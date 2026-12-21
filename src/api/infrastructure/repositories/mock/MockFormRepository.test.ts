@@ -41,4 +41,11 @@ describe('MockFormRepository', () => {
     const formats = new Set(diag.questions.flatMap((q) => (q.type === 'input' ? [q.format] : [])));
     expect([...formats].sort()).toEqual(['date', 'email', 'long_text', 'number', 'phone', 'short_text']);
   });
+
+  it('findTenantByHost: só domínios cadastrados, sem herdar chaves de Object', async () => {
+    const repo = new MockFormRepository();
+    expect(await repo.findTenantByHost('soila.localhost')).toBe('tenant-soila');
+    expect(await repo.findTenantByHost('constructor')).toBeNull();
+    expect(await repo.findTenantByHost('evil.com')).toBeNull();
+  });
 });

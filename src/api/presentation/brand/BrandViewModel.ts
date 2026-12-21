@@ -1,5 +1,5 @@
 import 'server-only';
-import type { Brand, BrandThemeColors } from '@/api/domain/form/Brand';
+import type { Brand, BrandThemeColors, LogoStyle } from '@/api/domain/form/Brand';
 import { isHttpsUrl } from '@/api/domain/form/url';
 
 export interface BrandViewModel {
@@ -8,12 +8,16 @@ export interface BrandViewModel {
   domain: string;
   logo?: { url: string; alt: string };
   logoOnDark?: { url: string; alt: string };
+  logoStyle: LogoStyle;
+  /** Razão social do rodapé; sem ela, o nome da marca. */
+  legalName: string;
   cssVars: Record<string, string>;
 }
 
 export const DEFAULT_BRAND: Brand = {
   tenantId: 'tenant-presencia',
   name: 'Presencia',
+  legalName: 'Grupo Presencia',
   domain: 'https://presencia.com.br',
   logo: { url: '/brand/presencia-logo.png', alt: 'Presencia' },
   logoOnDark: { url: '/brand/presencia-logo-white.png', alt: 'Presencia' },
@@ -64,12 +68,15 @@ export function toBrandViewModel(brand: Brand | null): BrandViewModel {
     const value = source.theme.colors[key];
     colors[key] = isHexColor(value) ? value : DEFAULT_BRAND.theme.colors[key];
   }
+  const legalName = source.legalName?.trim().slice(0, 120);
   const logoUrl = safeUrl(source.logo?.url);
   const logoOnDarkUrl = safeUrl(source.logoOnDark?.url);
   return {
     tenantId: source.tenantId,
     name: source.name,
     domain: safeUrl(source.domain) ?? DEFAULT_BRAND.domain,
+    logoStyle: source.logoStyle === 'wordmark' ? 'wordmark' : 'icon',
+    legalName: legalName || source.name,
     ...(logoUrl ? { logo: { url: logoUrl, alt: source.logo?.alt || source.name } } : {}),
     ...(logoOnDarkUrl ? { logoOnDark: { url: logoOnDarkUrl, alt: source.logoOnDark?.alt || source.name } } : {}),
     cssVars: {

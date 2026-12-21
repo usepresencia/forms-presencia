@@ -13,6 +13,18 @@ npm run dev
 Formulários de exemplo (dados locais): `http://localhost:3000/diag2026` e `http://localhost:3000/fech2026`.
 O host `http://demo.localhost:3000/demo2026` simula o domínio próprio do tenant de demonstração.
 
+## Marcas e domínios próprios (`FORMS_DATA_SOURCE=firestore`)
+
+Duas collections do Firestore, lidas com cache de 1 minuto (um cadastro novo vale em até 1 minuto):
+
+- `form_brands/{tenantId}`: a marca do tenant. Campos: `name`, `domain` (site, `https://`), `logo` e `logoOnDark` (opcionais, `{ url, alt }` com URL `https://`), `logoStyle` (opcional: `icon`, o padrão, escreve o nome ao lado do logo; `wordmark` mostra só a imagem, para logos que já contêm o nome) e `legalName` (opcional, até 120 caracteres: razão social do rodapé "© ano {legalName}. Todos os direitos reservados."; sem ele vale o `name`). O rodapé de todos os formulários traz também a assinatura "Uma plataforma desenvolvida pela Presencia" à direita e `theme.colors` (`primary`, `primaryLight`, `primaryDark`, em `#rrggbb`). Sem documento, ou com documento inválido (registrado no log), a página usa a marca da Presencia.
+- `form_domains/{host}`: domínio próprio, com `tenantId` apontando para a marca. Pelo domínio só abrem formulários desse tenant. Quem cadastra é o administrador, em `/forms/dominios` do `web-admin-console`.
+
+Ativar um domínio novo (o DNS do cliente já deve apontar para a VPS):
+
+1. Cadastrar a marca em `form_brands` (uma vez por tenant) e o domínio em `/forms/dominios`.
+2. No `docker-compose` de `/srv/presencia`, incluir o host na regra do roteador: ``Host(`forms.presencia.com.br`) || Host(`forms.cliente.com.br`)``. O Traefik emite o certificado do novo host.
+
 ## Deploy (depois da integração com a api-presencia)
 
 O Traefik da VPS cuida de TLS, roteamento e limite por IP. Serviço no `docker-compose` de `/srv/presencia`

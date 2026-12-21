@@ -2,7 +2,7 @@ import 'server-only';
 import type { Brand } from '@/api/domain/form/Brand';
 import type { Form, FormId, FormSubmission } from '@/api/domain/form/Form';
 import type { FormRepository } from '@/api/domain/form/FormRepository';
-import { mockBrands, mockForms } from './fixtures';
+import { mockBrands, mockCustomDomains, mockForms } from './fixtures';
 
 const submissions = new Map<string, FormSubmission>();
 
@@ -20,6 +20,10 @@ export class MockFormRepository implements FormRepository {
   async findBrand(tenantId: string): Promise<Brand | null> {
     const brand = mockBrands.find((b) => b.tenantId === tenantId);
     return brand ? structuredClone(brand) : null;
+  }
+
+  async findTenantByHost(host: string): Promise<string | null> {
+    return Object.hasOwn(mockCustomDomains, host) ? mockCustomDomains[host] : null;
   }
 
   async saveSubmission(submission: FormSubmission): Promise<{ duplicated: boolean }> {

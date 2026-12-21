@@ -44,7 +44,8 @@ describe('opengraph-image', () => {
     expect(size).toEqual({ width: 1200, height: 630 });
     expect(html).toContain('linear-gradient(135deg, #c2410c, #f26a10)');
     expect(html).toMatch(/<img[^>]+src="data:image\/png;base64,/);
-    expect(html).toContain('Powered by Presencia');
+    expect(html).toContain(`© ${new Date().getFullYear()} Grupo Presencia`);
+    expect(html).not.toContain('Powered by');
   });
 
   it('marca sem logo sai só com o nome', async () => {

@@ -11,18 +11,41 @@ const brand = {
   tenantId: 't',
   name: 'Presencia',
   domain: 'https://presencia.com.br',
+  logoStyle: 'icon' as const,
+  legalName: 'Grupo Presencia',
   cssVars: { '--brand-primary': '#f26a10' },
 };
 
 describe('FormShell', () => {
-  it('rodapé da coluna esquerda com o Powered by Presencia', () => {
+  it('rodapé da coluna esquerda com o aviso legal da razão social', () => {
     render(
       <FormShell brand={brand} intro={{ title: 'Diagnóstico', tagline: 'Frase' }}>
         <p>conteúdo</p>
       </FormShell>,
     );
     const year = new Date().getFullYear();
-    expect(screen.getByText(`© ${year} Powered by Presencia`)).toBeInTheDocument();
+    expect(screen.getAllByText(`© ${year} Grupo Presencia. Todos os direitos reservados.`).length).toBeGreaterThan(0);
+  });
+
+  it('aviso legal na esquerda e assinatura da Presencia na direita', () => {
+    const { container } = render(
+      <FormShell brand={{ ...brand, legalName: 'Soila Medical Institute' }} intro={{ title: 'A', tagline: 'B' }}>
+        <p>conteúdo</p>
+      </FormShell>,
+    );
+    const year = new Date().getFullYear();
+    const aviso = `© ${year} Soila Medical Institute. Todos os direitos reservados.`;
+    const aside = container.querySelector('aside') as HTMLElement;
+    expect(aside).toHaveTextContent(aviso);
+    expect(aside).not.toHaveTextContent('Powered by');
+    const footer = container.querySelector('main footer') as HTMLElement;
+    expect(footer).toHaveTextContent('Uma plataforma desenvolvida pela Presencia.');
+    expect(footer).not.toHaveTextContent('Um produto');
+    const link = footer.querySelector('a') as HTMLAnchorElement;
+    expect(link).toHaveAttribute('href', 'https://presencia.com.br');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    // No celular a coluna esquerda some: o aviso legal também vai para o rodapé da direita.
+    expect(footer.querySelector('p.md\\:hidden')).toHaveTextContent(aviso);
   });
 
   it('coluna esquerda com gradiente do brand e decorações, sem máscara', () => {
@@ -58,6 +81,37 @@ describe('FormShell', () => {
     expect(container.querySelector('main img')).toHaveAttribute('src', '/brand/presencia-logo.png');
   });
 
+  it('logo de ícone escreve o nome ao lado; wordmark mostra só a imagem, sem repetir o nome', () => {
+    const logo = { url: '/brand/soila.png', alt: 'Soila Medical Institute' };
+    const intro = { title: 'Agende', tagline: 'Frase' };
+    const icon = render(
+      <FormShell brand={{ ...brand, name: 'Soila', logo }} intro={intro}>
+        <p>c</p>
+      </FormShell>,
+    );
+    expect(icon.container.querySelectorAll('aside span').length).toBeGreaterThan(0);
+    expect(icon.container.querySelector('aside a')).toHaveTextContent('Soila');
+    icon.unmount();
+
+    const { container } = render(
+      <FormShell brand={{ ...brand, name: 'Soila', logo, logoStyle: 'wordmark' }} intro={intro}>
+        <p>c</p>
+      </FormShell>,
+    );
+    expect(container.querySelector('aside img')).toHaveAttribute('alt', 'Soila Medical Institute');
+    expect(container.querySelector('aside a')).toHaveTextContent('');
+    expect(container.querySelector('main a')).toHaveTextContent('');
+  });
+
+  it('wordmark sem imagem volta a escrever o nome', () => {
+    const { container } = render(
+      <FormShell brand={{ ...brand, name: 'Soila', logoStyle: 'wordmark' }} intro={{ title: 'A', tagline: 'B' }}>
+        <p>c</p>
+      </FormShell>,
+    );
+    expect(container.querySelector('aside a')).toHaveTextContent('Soila');
+  });
+
   it('card da direita avança sobre o gradiente, para os cantos arredondados não mostrarem o fundo cinza', () => {
     const { container } = render(
       <FormShell brand={brand} intro={{ title: 'Diagnóstico', tagline: 'Frase' }}>
@@ -75,7 +129,8 @@ describe('FormShell', () => {
       </FormShell>,
     );
     const main = container.querySelector('main')!;
-    expect(main).toHaveClass('items-start', 'md:items-center');
+    // O alinhamento vive no contêiner do conteúdo: o rodapé fica fora dele, preso à base do card.
+    expect(main.firstElementChild).toHaveClass('flex-1', 'items-start', 'md:items-center');
     expect(main).not.toHaveClass('rounded-t-2xl');
   });
 });

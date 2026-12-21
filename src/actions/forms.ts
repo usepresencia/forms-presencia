@@ -28,7 +28,7 @@ async function runStep(formId: string, step: (ctx: StepContext) => Promise<StepO
     const cookieStore = await cookies();
     const outcome = await step({
       deps: RepositoryFactory.formDeps(),
-      scope: RepositoryFactory.tenantResolver().resolve(publicHost(headerStore)),
+      scope: await RepositoryFactory.hostScope(publicHost(headerStore)),
       token: readSessionToken(cookieStore, formId),
       userAgent: headerStore.get('user-agent') ?? undefined,
     });

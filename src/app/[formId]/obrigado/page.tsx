@@ -20,7 +20,7 @@ type Params = Promise<{ formId: string }>;
 /** Memorizado por requisição: generateMetadata e a página compartilham o mesmo resultado. */
 const load = cache(async (formId: string) => {
   if (!isValidFormId(formId)) notFound();
-  const scope = RepositoryFactory.tenantResolver().resolve(publicHost(await headers()));
+  const scope = await RepositoryFactory.hostScope(publicHost(await headers()));
   try {
     return await getEnding(RepositoryFactory.formDeps(), { formId, scope });
   } catch (error) {
