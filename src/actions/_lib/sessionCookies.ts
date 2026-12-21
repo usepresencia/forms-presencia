@@ -1,5 +1,6 @@
 import 'server-only';
 import { SESSION_TTL_MS, sessionCookieName } from '@/api/domain/form/FormSession';
+import { ENDING_TTL_MS } from '@/api/infrastructure/session/FormSessionCodec';
 import { SessionTooLargeError } from '@/api/domain/form/errors';
 
 /** Cada cookie fica abaixo dos ~4 KB que o navegador aceita, contando nome e atributos. */
@@ -67,4 +68,27 @@ export function writeSessionToken(store: CookieWriter, formId: string, token: st
 
 export function clearSessionToken(store: CookieWriter, formId: string): void {
   for (const name of chunkCookieNames(formId)) store.delete({ name, path: `/${formId}` });
+}
+
+export function endingCookieName(formId: string): string {
+  return `fe_${formId}`;
+}
+
+/** Respostas da mensagem da tela final: um cookie só, de poucos minutos, enviado apenas a /{formId}. */
+export function writeEndingToken(store: CookieWriter, formId: string, token: string): void {
+  store.set(endingCookieName(formId), token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: `/${formId}`,
+    maxAge: ENDING_TTL_MS / 1000,
+  });
+}
+
+export function readEndingToken(store: CookieReader, formId: string): string | undefined {
+  return store.get(endingCookieName(formId))?.value;
+}
+
+export function clearEndingToken(store: CookieWriter, formId: string): void {
+  store.delete({ name: endingCookieName(formId), path: `/${formId}` });
 }

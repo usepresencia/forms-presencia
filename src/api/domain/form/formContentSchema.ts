@@ -102,6 +102,8 @@ export const formContentSchema = z
       redirectUrl: optionalHttpsUrl,
       /** Texto do link de continuar quando há PDF; sem ele vale "Continuar". */
       redirectLabel: optionalText(FORM_LIMITS.download),
+      /** Mensagem pré-preenchida do WhatsApp (link wa.me); inválida some em vez de derrubar o formulário. */
+      message: optionalText(FORM_LIMITS.text).catch(undefined),
       download: downloadSchema,
     }),
   })

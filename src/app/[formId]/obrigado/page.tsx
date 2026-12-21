@@ -2,7 +2,10 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
+import { cookies } from 'next/headers';
+import { readEndingToken } from '@/actions/_lib/sessionCookies';
 import { getEnding } from '@/api/application/form/getEnding';
+import { resolveEndingRedirect } from '@/api/domain/form/endingMessage';
 import { isValidFormId } from '@/api/domain/form/Form';
 import { FormNotFoundError } from '@/api/domain/form/errors';
 import { RepositoryFactory } from '@/api/infrastructure/repositories/RepositoryFactory';
@@ -44,9 +47,17 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   });
 }
 
+/** Com mensagem personalizada, o link do WhatsApp leva a saudação e as respostas desta pessoa. */
+async function personalizedRedirect(formId: string, ending: { redirectUrl?: string; message?: string }) {
+  const now = Date.now();
+  const answers = RepositoryFactory.sessionCodec().decodeEnding(readEndingToken(await cookies(), formId), formId, now);
+  return resolveEndingRedirect(ending, answers, now);
+}
+
 export default async function ThankYouPage({ params }: { params: Params }) {
   const { formId } = await params;
   const data = await load(formId);
+  const redirectUrl = await personalizedRedirect(formId, data.ending);
   return (
     <FormShell brand={data.brand} intro={data.intro}>
       <div className="relative">
@@ -57,11 +68,11 @@ export default async function ThankYouPage({ params }: { params: Params }) {
           {data.ending.download ? (
             <DownloadActions
               download={data.ending.download}
-              redirectUrl={data.ending.redirectUrl}
+              redirectUrl={redirectUrl}
               redirectLabel={data.ending.redirectLabel}
             />
-          ) : data.ending.redirectUrl ? (
-            <AutoRedirect url={data.ending.redirectUrl} />
+          ) : redirectUrl ? (
+            <AutoRedirect url={redirectUrl} />
           ) : null}
           <RestartButton formId={formId} variant="text" />
         </div>

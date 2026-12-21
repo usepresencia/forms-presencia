@@ -29,6 +29,7 @@ vi.mock('@/api/application/form/answerQuestion', () => ({ answerQuestion: (...a:
 vi.mock('@/api/application/form/goBack', () => ({ goBack: vi.fn(async () => ({ kind: 'continue', token: 'tk' })) }));
 
 import { FormNotFoundError } from '@/api/domain/form/errors';
+import { FormSessionCodec } from '@/api/infrastructure/session/FormSessionCodec';
 import { answerQuestionAction, goBackAction, restartFormAction } from './forms';
 
 process.env.FORMS_SESSION_SECRET = Buffer.alloc(32, 9).toString('base64');
@@ -87,6 +88,27 @@ describe('answerQuestionAction', () => {
     const error = await run(() => answerQuestionAction('diag2026', form([['questionId', 'q_nome']])));
     expect(error.url).toBe('/diag2026/obrigado');
     expect(cookieStore.delete).toHaveBeenCalledWith({ name: 'fs_diag2026', path: '/diag2026' });
+  });
+
+  it('enviado com mensagem na tela final: grava as respostas citadas num cookie cifrado de 10 minutos', async () => {
+    answerMock.mockResolvedValue({ kind: 'done', endingAnswers: { q_nome01: 'Ana' } });
+    const error = await run(() => answerQuestionAction('diag2026', form([['questionId', 'q_nome']])));
+    expect(error.url).toBe('/diag2026/obrigado');
+    const [name, token, options] = cookieStore.set.mock.calls[0];
+    expect(name).toBe('fe_diag2026');
+    expect(options).toMatchObject({ httpOnly: true, sameSite: 'lax', path: '/diag2026', maxAge: 600 });
+    // O valor não aparece em texto puro e só abre com a chave do servidor.
+    expect(token).not.toContain('Ana');
+    const codec = new FormSessionCodec(Buffer.alloc(32, 9));
+    expect(codec.decodeEnding(token, 'diag2026', Date.now())).toEqual({ q_nome01: 'Ana' });
+    expect(cookieStore.delete).toHaveBeenCalledWith({ name: 'fs_diag2026', path: '/diag2026' });
+  });
+
+  it('enviado sem mensagem: limpa qualquer cookie de tela final de um envio anterior', async () => {
+    answerMock.mockResolvedValue({ kind: 'done' });
+    await run(() => answerQuestionAction('diag2026', form([['questionId', 'q_nome']])));
+    expect(cookieStore.delete).toHaveBeenCalledWith({ name: 'fe_diag2026', path: '/diag2026' });
+    expect(cookieStore.set).not.toHaveBeenCalled();
   });
 
   it('formulário fechado no meio: apaga o cookie e volta para a página, que mostra o aviso', async () => {
@@ -149,6 +171,7 @@ describe('restartFormAction', () => {
   it('apaga o cookie da sessão e volta para a primeira pergunta', async () => {
     const error = await run(() => restartFormAction('diag2026'));
     expect(cookieStore.delete).toHaveBeenCalledWith({ name: 'fs_diag2026', path: '/diag2026' });
+    expect(cookieStore.delete).toHaveBeenCalledWith({ name: 'fe_diag2026', path: '/diag2026' });
     expect(cookieStore.set).not.toHaveBeenCalled();
     expect(error.url).toBe('/diag2026');
   });

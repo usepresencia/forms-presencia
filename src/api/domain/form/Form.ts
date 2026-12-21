@@ -71,6 +71,8 @@ export interface FormEnding {
   title: string;
   description?: string;
   redirectUrl?: string;
+  /** Mensagem do WhatsApp, com {{saudacao}} e {{id da pergunta}}; só vale com link wa.me. */
+  message?: string;
   /** Texto do link "Continuar" que aparece junto do PDF. */
   redirectLabel?: string;
   /** PDF da tela final (Cloudinary); com ele o redirecionamento deixa de ser automático. */

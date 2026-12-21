@@ -29,6 +29,14 @@ Ativar um domínio novo (o DNS do cliente já deve apontar para a VPS):
 
 Quando o formulário tem um PDF (`ending.download`, enviado pelo editor do `web-admin-console` ao Cloudinary), a tela final mostra o botão de download (`fl_attachment`, o navegador baixa em vez de abrir) e o redirecionamento deixa de ser automático: `redirectUrl` vira o link "Continuar". Só vale PDF do Cloudinary na pasta `presencia/forms/{tenant}/`; qualquer outra URL no documento é ignorada e o formulário segue funcionando sem o botão.
 
+## Mensagem personalizada do WhatsApp na tela final
+
+Quando `ending.redirectUrl` é um link `https://wa.me/{número}` e o formulário tem `ending.message`, a tela final acrescenta `?text=` com a mensagem pronta. A mensagem aceita duas variáveis: `{{saudacao}}` (bom dia das 5h às 11h59, boa tarde das 12h às 17h59 e boa noite das 18h às 4h59, sempre no horário de Brasília) e `{{id da pergunta}}`, que vira a resposta da pessoa.
+
+- As respostas usadas na mensagem (cortadas em 200 caracteres cada, até 2.400 no total) vão para um cookie cifrado `fe_{formId}`, restrito a `/{formId}`, que vive 10 minutos. Só as perguntas citadas na mensagem entram nele.
+- CPF, CNPJ e o aceite da LGPD nunca viram variável. Resposta ausente (cookie expirado ou página aberta direto) vira texto vazio e a mensagem segue.
+- Mensagem com link que não seja `wa.me/{número}` é ignorada.
+
 ## Deploy (depois da integração com a api-presencia)
 
 O Traefik da VPS cuida de TLS, roteamento e limite por IP. Serviço no `docker-compose` de `/srv/presencia`

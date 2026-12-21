@@ -195,6 +195,17 @@ describe('answerQuestion', () => {
     expect(Object.keys(s!.answers).length).toBe(s!.currentIndex);
   });
 
+  it('ao enviar, devolve só as respostas citadas na mensagem da tela final', async () => {
+    const withMessage = (form: Form): Form => ({
+      ...oneQuestion(form),
+      ending: { ...form.ending, message: '{{saudacao}}, sou {{q_nome01}} e minha agenda é {{q_naoexi}}' },
+    });
+    const out = await answer(deps(withMessage), undefined, 'q_nome01', 'Ana');
+    expect(out).toEqual({ kind: 'done', endingAnswers: { q_nome01: 'Ana' } });
+    // Sem mensagem no formulário, nada extra sai do envio.
+    expect(await answer(deps(oneQuestion), undefined, 'q_nome01', 'Ana')).toEqual({ kind: 'done' });
+  });
+
   it('última pergunta envia, revalidando tudo, com nonce', async () => {
     const d = deps(oneQuestion);
     const out = await answer(d, undefined, 'q_nome01', 'Ana', {

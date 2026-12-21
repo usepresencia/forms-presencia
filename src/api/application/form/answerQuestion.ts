@@ -3,6 +3,7 @@ import type { Form } from '@/api/domain/form/Form';
 import { MAX_SUBMIT_ATTEMPTS, MIN_FILL_TIME_MS, type FormSession } from '@/api/domain/form/FormSession';
 import type { HostScope } from '@/api/domain/form/HostScope';
 import { SessionTooLargeError } from '@/api/domain/form/errors';
+import { collectEndingAnswers } from '@/api/domain/form/endingMessage';
 import { buildSubmissionSnapshot } from '@/api/domain/form/submissionSnapshot';
 import { toRawAnswer, validateAnswer, type RawAnswer } from '@/api/domain/form/validation/validateAnswer';
 import {
@@ -136,7 +137,8 @@ async function submit(
       ...(session.utm ? { utm: session.utm } : {}),
     },
   });
-  return { kind: 'done' };
+  const endingAnswers = collectEndingAnswers(form.ending.message, form.questions, session.answers);
+  return Object.keys(endingAnswers).length > 0 ? { kind: 'done', endingAnswers } : { kind: 'done' };
 }
 
 /**

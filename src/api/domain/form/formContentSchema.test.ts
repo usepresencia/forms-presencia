@@ -65,6 +65,16 @@ describe('formContentSchema', () => {
     for (const form of mockForms) expect(form.version, form.id).toBe(2);
   });
 
+  it('message: aparada, vazia some e acima do limite some sem derrubar o formulário', () => {
+    const parse = (message: string) => formContentSchema.safeParse(content({ ending: { title: 'Fim', message } }));
+    const ok = parse('  Oi, {{saudacao}}  ');
+    expect(ok.success && ok.data.ending.message).toBe('Oi, {{saudacao}}');
+    const empty = parse('');
+    expect(empty.success && empty.data.ending.message).toBeUndefined();
+    const long = parse('x'.repeat(501));
+    expect(long.success && long.data.ending.message).toBeUndefined();
+  });
+
   it('redirectLabel: aparado, vazio some e passa do limite recusa', () => {
     const parse = (redirectLabel: string) =>
       formContentSchema.safeParse(content({ ending: { title: 'Fim', redirectLabel } }));

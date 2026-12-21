@@ -57,4 +57,32 @@ describe('FormSessionCodec', () => {
     expect(codec.readTicket(ticket, 'diag2026', now + SESSION_TTL_MS + 1)).toBeNull();
     expect(codec.readTicket(undefined, 'diag2026', now)).toBeNull();
   });
+
+  describe('respostas da tela final', () => {
+    const answers = { q_nome01: 'Ana', q_inter1: 'Pele, Corpo' };
+
+    it('ida e volta', () => {
+      const token = codec.encodeEnding('diag2026', answers, now);
+      expect(codec.decodeEnding(token, 'diag2026', now + 1000)).toEqual(answers);
+    });
+
+    it('vale por 10 minutos', () => {
+      const token = codec.encodeEnding('diag2026', answers, now);
+      expect(codec.decodeEnding(token, 'diag2026', now + 10 * 60 * 1000 - 1)).toEqual(answers);
+      expect(codec.decodeEnding(token, 'diag2026', now + 10 * 60 * 1000 + 1)).toEqual({});
+    });
+
+    it('não abre em outro formulário, com outra chave, nem como sessão ou ticket', () => {
+      const token = codec.encodeEnding('diag2026', answers, now);
+      expect(codec.decodeEnding(token, 'outro1234', now)).toEqual({});
+      expect(new FormSessionCodec(Buffer.alloc(32, 9)).decodeEnding(token, 'diag2026', now)).toEqual({});
+      expect(codec.decode(token, 'diag2026', now)).toBeNull();
+      expect(codec.decodeEnding(codec.encode(session, now), 'diag2026', now)).toEqual({});
+    });
+
+    it('token ausente, adulterado ou com valores que não são texto devolve vazio', () => {
+      expect(codec.decodeEnding(undefined, 'diag2026', now)).toEqual({});
+      expect(codec.decodeEnding('lixo', 'diag2026', now)).toEqual({});
+    });
+  });
 });

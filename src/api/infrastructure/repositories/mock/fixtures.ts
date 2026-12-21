@@ -210,7 +210,8 @@ export const mockForms: Form[] = [
     ending: {
       title: 'Recebemos o seu contato',
       description: 'Em breve nossa equipe fala com você.',
-      redirectUrl: 'https://soila.com',
+      redirectUrl: 'https://wa.me/5545999998888',
+      message: '{{saudacao}}! Meu nome é {{q_nome01}} e quero cuidar de {{q_inter1}}.',
       download: {
         url: 'https://res.cloudinary.com/presencia/image/upload/v1/presencia/forms/tenant-soila/guia-soila.pdf',
         label: 'Baixar o guia',
