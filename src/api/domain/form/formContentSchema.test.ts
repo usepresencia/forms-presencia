@@ -88,7 +88,7 @@ describe('formContentSchema', () => {
   describe('PDF da tela final', () => {
     const pdf = 'https://res.cloudinary.com/presencia/image/upload/v1/presencia/forms/tenant-soila/guia.pdf';
     const withDownload = (download: unknown) =>
-      formContentSchema.parse(content({ ending: { title: 'Fim', download } }));
+      formContentSchema.parse(content({ ending: { title: 'Fim', download: download as never } }));
 
     it('aceita PDF do Cloudinary com o texto do botão', () => {
       expect(withDownload({ url: pdf, label: ' Baixar guia ' }).ending.download).toEqual({
