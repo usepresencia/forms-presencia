@@ -11,7 +11,13 @@ import type { HostScope } from '@/api/domain/form/HostScope';
 import { FormNotFoundError } from '@/api/domain/form/errors';
 import { RepositoryFactory } from '@/api/infrastructure/repositories/RepositoryFactory';
 import { readRawAnswer, readText, readUtm } from './_lib/request';
-import { clearSessionToken, readSessionToken, writeSessionToken } from './_lib/sessionCookies';
+import {
+  clearEndingToken,
+  clearSessionToken,
+  readSessionToken,
+  writeEndingToken,
+  writeSessionToken,
+} from './_lib/sessionCookies';
 import { publicHost } from '@/lib/_utils/publicHost';
 
 interface StepContext {
@@ -28,12 +34,19 @@ async function runStep(formId: string, step: (ctx: StepContext) => Promise<StepO
     const cookieStore = await cookies();
     const outcome = await step({
       deps: RepositoryFactory.formDeps(),
-      scope: RepositoryFactory.tenantResolver().resolve(publicHost(headerStore)),
+      scope: await RepositoryFactory.hostScope(publicHost(headerStore)),
       token: readSessionToken(cookieStore, formId),
       userAgent: headerStore.get('user-agent') ?? undefined,
     });
     if (outcome.kind === 'done' || outcome.kind === 'closed') {
       clearSessionToken(cookieStore, formId);
+      // Resposta da pessoa para a mensagem da tela final; sem ela, some qualquer resto de envio anterior.
+      if (outcome.kind === 'done' && outcome.endingAnswers && Object.keys(outcome.endingAnswers).length > 0) {
+        const codec = RepositoryFactory.sessionCodec();
+        writeEndingToken(cookieStore, formId, codec.encodeEnding(formId, outcome.endingAnswers, Date.now()));
+      } else {
+        clearEndingToken(cookieStore, formId);
+      }
       // Fechado no meio do preenchimento: a página mostra o aviso de formulário fechado.
       redirect(outcome.kind === 'done' ? `/${formId}/obrigado` : `/${formId}`);
     }
@@ -72,6 +85,8 @@ export async function goBackAction(formId: string): Promise<void> {
 /** Botão da tela de obrigado: descarta a sessão e recomeça o formulário do início. */
 export async function restartFormAction(formId: string): Promise<void> {
   if (!isValidFormId(formId)) notFound();
-  clearSessionToken(await cookies(), formId);
+  const store = await cookies();
+  clearSessionToken(store, formId);
+  clearEndingToken(store, formId);
   redirect(`/${formId}`);
 }

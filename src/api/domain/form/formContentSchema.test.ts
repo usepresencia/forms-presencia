@@ -65,6 +65,52 @@ describe('formContentSchema', () => {
     for (const form of mockForms) expect(form.version, form.id).toBe(2);
   });
 
+  it('message: aparada, vazia some e acima do limite some sem derrubar o formulário', () => {
+    const parse = (message: string) => formContentSchema.safeParse(content({ ending: { title: 'Fim', message } }));
+    const ok = parse('  Oi, {{saudacao}}  ');
+    expect(ok.success && ok.data.ending.message).toBe('Oi, {{saudacao}}');
+    const empty = parse('');
+    expect(empty.success && empty.data.ending.message).toBeUndefined();
+    const long = parse('x'.repeat(501));
+    expect(long.success && long.data.ending.message).toBeUndefined();
+  });
+
+  it('redirectLabel: aparado, vazio some e passa do limite recusa', () => {
+    const parse = (redirectLabel: string) =>
+      formContentSchema.safeParse(content({ ending: { title: 'Fim', redirectLabel } }));
+    const ok = parse('  Falar com a clínica ');
+    expect(ok.success && ok.data.ending.redirectLabel).toBe('Falar com a clínica');
+    const empty = parse('');
+    expect(empty.success && empty.data.ending.redirectLabel).toBeUndefined();
+    expect(parse('x'.repeat(41)).success).toBe(false);
+  });
+
+  describe('PDF da tela final', () => {
+    const pdf = 'https://res.cloudinary.com/presencia/image/upload/v1/presencia/forms/tenant-soila/guia.pdf';
+    const withDownload = (download: unknown) =>
+      formContentSchema.parse(content({ ending: { title: 'Fim', download: download as never } }));
+
+    it('aceita PDF do Cloudinary com o texto do botão', () => {
+      expect(withDownload({ url: pdf, label: ' Baixar guia ' }).ending.download).toEqual({
+        url: pdf,
+        label: 'Baixar guia',
+      });
+    });
+
+    it('sem download o campo não existe', () => {
+      expect(withDownload(undefined).ending.download).toBeUndefined();
+    });
+
+    it.each([
+      ['url de outro site', { url: 'https://evil.com/a.pdf', label: 'Baixar' }],
+      ['sem texto do botão', { url: pdf, label: '  ' }],
+      ['texto longo demais', { url: pdf, label: 'x'.repeat(41) }],
+      ['formato inesperado', 'guia.pdf'],
+    ])('%s: o PDF some, mas o formulário continua válido', (_nome, download) => {
+      expect(withDownload(download).ending.download).toBeUndefined();
+    });
+  });
+
   it('campos opcionais vazios somem do resultado', () => {
     const parsed = formContentSchema.parse(
       content({

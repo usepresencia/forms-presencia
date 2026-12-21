@@ -1,7 +1,7 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FormSubmission } from '@/api/domain/form/Form';
-import { FirestoreFormRepository, isAlreadyExists } from './FirestoreFormRepository';
+import { clearLookupCaches, FirestoreFormRepository, isAlreadyExists } from './FirestoreFormRepository';
 
 const NOW = Date.parse('2026-09-28T15:00:00.000Z');
 
@@ -58,8 +58,82 @@ describe('FirestoreFormRepository', () => {
     log.mockRestore();
   });
 
-  it('marca sempre a padrão da Presencia', async () => {
-    expect(await new FirestoreFormRepository(fakeDb().db).findBrand()).toBeNull();
+  describe('marca e domínio próprio', () => {
+    const storedBrand = {
+      name: 'Clínica Demo',
+      domain: 'https://example.com',
+      theme: { colors: { primary: '#0f766e', primaryLight: '#ccfbf1', primaryDark: '#115e59' } },
+    };
+
+    beforeEach(() => clearLookupCaches());
+
+    it('lê form_brands/{tenantId} e usa o id como tenantId', async () => {
+      const { db, collection, formDoc } = fakeDb({ data: storedBrand });
+      const brand = await new FirestoreFormRepository(db).findBrand('tenant-demo');
+      expect(collection).toHaveBeenCalledWith('form_brands');
+      expect(formDoc).toHaveBeenCalledWith('tenant-demo');
+      expect(brand).toMatchObject({ tenantId: 'tenant-demo', name: 'Clínica Demo' });
+    });
+
+    it('marca inexistente ou inválida é null (vale a da Presencia); inválida registra log', async () => {
+      expect(await new FirestoreFormRepository(fakeDb().db).findBrand('tenant-x')).toBeNull();
+      clearLookupCaches();
+      const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const invalid = fakeDb({ data: { ...storedBrand, name: '' } });
+      expect(await new FirestoreFormRepository(invalid.db).findBrand('tenant-x')).toBeNull();
+      expect(log).toHaveBeenCalledWith('[forms] marca inválida: tenant-x (campos: name)');
+      log.mockRestore();
+    });
+
+    it('tenantId fora do formato nem consulta o Firestore', async () => {
+      const { db, collection } = fakeDb({ data: storedBrand });
+      expect(await new FirestoreFormRepository(db).findBrand('a/b')).toBeNull();
+      expect(collection).not.toHaveBeenCalled();
+    });
+
+    it('a marca fica em cache, inclusive a inexistente', async () => {
+      const found = fakeDb({ data: storedBrand });
+      const repo = new FirestoreFormRepository(found.db);
+      await repo.findBrand('tenant-demo');
+      await repo.findBrand('tenant-demo');
+      expect(found.formDoc).toHaveBeenCalledTimes(1);
+      const missing = fakeDb();
+      await new FirestoreFormRepository(missing.db).findBrand('tenant-nada');
+      await new FirestoreFormRepository(missing.db).findBrand('tenant-nada');
+      expect(missing.formDoc).toHaveBeenCalledTimes(1);
+    });
+
+    it('lê form_domains/{host} e devolve o tenant', async () => {
+      const { db, collection, formDoc } = fakeDb({ data: { tenantId: 'tenant-demo' } });
+      expect(await new FirestoreFormRepository(db).findTenantByHost('forms.cliente.com.br')).toBe('tenant-demo');
+      expect(collection).toHaveBeenCalledWith('form_domains');
+      expect(formDoc).toHaveBeenCalledWith('forms.cliente.com.br');
+    });
+
+    it('domínio não cadastrado, sem tenantId ou com tenantId inválido é null', async () => {
+      expect(await new FirestoreFormRepository(fakeDb().db).findTenantByHost('a.cliente.com.br')).toBeNull();
+      const semTenant = fakeDb({ data: {} });
+      expect(await new FirestoreFormRepository(semTenant.db).findTenantByHost('b.cliente.com.br')).toBeNull();
+      const invalido = fakeDb({ data: { tenantId: 'a/b' } });
+      expect(await new FirestoreFormRepository(invalido.db).findTenantByHost('c.cliente.com.br')).toBeNull();
+    });
+
+    it.each(['localhost', 'a/b.com', 'evil.com/../x', '', '-a.com', 'a..com', 'x'.repeat(260) + '.com'])(
+      'host %j fora do formato nem consulta o Firestore',
+      async (host) => {
+        const { db, collection } = fakeDb({ data: { tenantId: 'tenant-demo' } });
+        expect(await new FirestoreFormRepository(db).findTenantByHost(host)).toBeNull();
+        expect(collection).not.toHaveBeenCalled();
+      },
+    );
+
+    it('o domínio fica em cache, inclusive o não cadastrado', async () => {
+      const missing = fakeDb();
+      const repo = new FirestoreFormRepository(missing.db);
+      await repo.findTenantByHost('d.cliente.com.br');
+      await repo.findTenantByHost('d.cliente.com.br');
+      expect(missing.formDoc).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('grava a resposta em forms/{id}/responses/{nonce} com create', async () => {

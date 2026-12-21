@@ -50,6 +50,23 @@ describe('toBrandViewModel', () => {
     expect(toBrandViewModel({ ...brand, logo: { url: '/brand/ok.png', alt: 'x' } }).logo?.url).toBe('/brand/ok.png');
   });
 
+  it('legalName: aparado, limitado a 120 caracteres; vazio ou ausente usa o nome da marca', () => {
+    expect(toBrandViewModel({ ...brand, legalName: '  Soila Medical Institute ' }).legalName).toBe(
+      'Soila Medical Institute',
+    );
+    expect(toBrandViewModel({ ...brand, legalName: 'x'.repeat(300) }).legalName).toHaveLength(120);
+    expect(toBrandViewModel({ ...brand, legalName: '   ' }).legalName).toBe(brand.name);
+    expect(toBrandViewModel(brand).legalName).toBe(brand.name);
+    expect(toBrandViewModel(null).legalName).toBe('Grupo Presencia');
+  });
+
+  it('logoStyle: wordmark só quando declarado; qualquer outro valor é ícone', () => {
+    expect(toBrandViewModel({ ...brand, logoStyle: 'wordmark' }).logoStyle).toBe('wordmark');
+    expect(toBrandViewModel(brand).logoStyle).toBe('icon');
+    expect(toBrandViewModel({ ...brand, logoStyle: 'x' as never }).logoStyle).toBe('icon');
+    expect(toBrandViewModel(null).logoStyle).toBe('icon');
+  });
+
   it('logo para fundo escuro passa pela mesma checagem de URL', () => {
     const withDark = { ...brand, logoOnDark: { url: '/brand/branca.png', alt: 'Clínica' } };
     expect(toBrandViewModel(withDark).logoOnDark).toEqual({ url: '/brand/branca.png', alt: 'Clínica' });

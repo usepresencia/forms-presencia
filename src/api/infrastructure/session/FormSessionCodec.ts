@@ -7,6 +7,7 @@ const IV_LENGTH = 12;
 const TAG_LENGTH = 16;
 /** 3 cookies de 3.800 caracteres (ver src/actions/_lib/sessionCookies.ts). */
 export const MAX_TOKEN_LENGTH = 11_400;
+export const ENDING_TTL_MS = 10 * 60 * 1000;
 
 /**
  * Cifra e autentica com AES-256-GCM. O formId entra como dado associado, então um
@@ -43,6 +44,20 @@ export class FormSessionCodec {
     if (!envelope || typeof envelope.r !== 'number' || typeof envelope.n !== 'string') return null;
     if (typeof envelope.exp !== 'number' || envelope.exp < now) return null;
     return { renderedAt: envelope.r, nonce: envelope.n };
+  }
+
+  /** Respostas citadas na mensagem da tela final: vivem poucos minutos, só para a página de obrigado. */
+  encodeEnding(formId: string, answers: Record<string, string>, now: number): string {
+    return this.seal(`ending:${formId}`, { a: answers, exp: now + ENDING_TTL_MS });
+  }
+
+  decodeEnding(token: string | undefined, formId: string, now: number): Record<string, string> {
+    const envelope = this.open<{ a: Record<string, unknown>; exp: number }>(`ending:${formId}`, token);
+    if (!envelope || typeof envelope.exp !== 'number' || envelope.exp < now || !envelope.a) return {};
+    return Object.fromEntries(Object.entries(envelope.a).filter(([, value]) => typeof value === 'string')) as Record<
+      string,
+      string
+    >;
   }
 
   private seal(aad: string, payload: unknown): string {

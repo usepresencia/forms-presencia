@@ -6,6 +6,7 @@ export const mockBrands: Brand[] = [
   {
     tenantId: 'tenant-presencia',
     name: 'Presencia',
+    legalName: 'Grupo Presencia',
     domain: 'https://presencia.com.br',
     logo: { url: '/brand/presencia-logo.png', alt: 'Presencia' },
     logoOnDark: { url: '/brand/presencia-logo-white.png', alt: 'Presencia' },
@@ -26,6 +27,22 @@ export const mockBrands: Brand[] = [
         primary: '#0f766e',
         primaryLight: '#ccfbf1',
         primaryDark: '#115e59',
+      },
+    },
+  },
+  {
+    tenantId: 'tenant-soila',
+    name: 'Soila',
+    domain: 'https://soila.com',
+    logo: { url: '/brand/soila-logo-terracota.png', alt: 'Soila Medical Institute' },
+    logoOnDark: { url: '/brand/soila-logo-branco.png', alt: 'Soila Medical Institute' },
+    logoStyle: 'wordmark',
+    legalName: 'Soila Medical Institute',
+    theme: {
+      colors: {
+        primary: '#B56B54',
+        primaryLight: '#F6E4DC',
+        primaryDark: '#8F5442',
       },
     },
   },
@@ -165,7 +182,46 @@ export const mockForms: Form[] = [
     questions: [{ id: 'q_nome01', type: 'input', format: 'short_text', title: 'Qual é o seu nome?', required: true }],
     ending: { title: 'Obrigado!' },
   },
+  {
+    id: 'soila26a',
+    tenantId: 'tenant-soila',
+    version: 2,
+    status: 'published',
+    intro: {
+      title: 'Agende sua avaliação',
+      tagline: 'Ser a sua melhor versão é como florescer.',
+    },
+    questions: [
+      { id: 'q_nome01', type: 'input', format: 'short_text', title: 'Qual é o seu nome?', required: true },
+      { id: 'q_whats1', type: 'input', format: 'phone', title: 'Qual é o seu WhatsApp?', required: true },
+      {
+        id: 'q_inter1',
+        type: 'card',
+        title: 'O que você gostaria de cuidar?',
+        required: true,
+        options: [
+          { id: 'o_pele01', label: 'Pele' },
+          { id: 'o_horm01', label: 'Equilíbrio hormonal' },
+          { id: 'o_corp01', label: 'Corpo' },
+        ],
+      },
+      lgpd,
+    ],
+    ending: {
+      title: 'Recebemos o seu contato',
+      description: 'Em breve nossa equipe fala com você.',
+      redirectUrl: 'https://wa.me/5545999998888',
+      message: '{{saudacao}}! Meu nome é {{q_nome01}} e quero cuidar de {{q_inter1}}.',
+      download: {
+        url: 'https://res.cloudinary.com/presencia/image/upload/v1/presencia/forms/tenant-soila/guia-soila.pdf',
+        label: 'Baixar o guia',
+      },
+    },
+  },
 ];
 
 /** Simula domínio próprio: http://demo.localhost:3000/demo2026 */
-export const mockCustomDomains: Record<string, string> = { 'demo.localhost': 'tenant-demo' };
+export const mockCustomDomains: Record<string, string> = {
+  'demo.localhost': 'tenant-demo',
+  'soila.localhost': 'tenant-soila',
+};

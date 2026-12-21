@@ -28,7 +28,7 @@ const load = cache(async (formId: string): Promise<FormPage> => {
   try {
     return await getFormPage(RepositoryFactory.formDeps(), {
       formId,
-      scope: RepositoryFactory.tenantResolver().resolve(publicHost(headerStore)),
+      scope: await RepositoryFactory.hostScope(publicHost(headerStore)),
       token: readSessionToken(cookieStore, formId),
       now: Date.now(),
     });

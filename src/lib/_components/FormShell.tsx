@@ -2,6 +2,7 @@ import type { FormIntro } from '@/api/domain/form/Form';
 import type { BrandViewModel } from '@/api/presentation/brand/BrandViewModel';
 import { BrandLogo } from './BrandLogo';
 import { BrandTheme } from './BrandTheme';
+import { PresenciaSignature } from './PresenciaSignature';
 
 export function FormShell({
   brand,
@@ -13,6 +14,7 @@ export function FormShell({
   children: React.ReactNode;
 }) {
   const year = new Date().getFullYear();
+  const copyright = `© ${year} ${brand.legalName}. Todos os direitos reservados.`;
   return (
     <BrandTheme brand={brand}>
       <div className="flex min-h-dvh flex-col md:flex-row">
@@ -44,24 +46,43 @@ export function FormShell({
             />
 
             <div className="relative z-10 mx-auto flex h-full w-full max-w-md flex-col px-8 py-16 md:px-12 lg:px-16 lg:py-20">
-              <BrandLogo name={brand.name} domain={brand.domain} logo={brand.logoOnDark ?? brand.logo} size="md" />
+              <BrandLogo
+                name={brand.name}
+                domain={brand.domain}
+                logo={brand.logoOnDark ?? brand.logo}
+                logoStyle={brand.logoStyle}
+                size="md"
+              />
               <div className="flex flex-1 flex-col justify-center py-12">
                 <h1 className="text-3xl font-bold tracking-tight">{intro.title}</h1>
                 <p className="mt-4 text-lg opacity-85">{intro.tagline}</p>
               </div>
-              <p className="text-sm opacity-75">{`© ${year} Powered by Presencia`}</p>
+              <p className="text-sm opacity-75">{copyright}</p>
             </div>
           </div>
         </aside>
         {/* O card avança sobre o gradiente: os cantos arredondados mostram a cor do brand, não o fundo da página. */}
-        <main className="shadow-card bg-card flex w-full flex-1 items-start justify-center p-8 md:relative md:z-10 md:-ml-8 md:w-1/2 md:items-center md:rounded-l-2xl md:p-12 lg:p-16">
-          <div className="w-full max-w-md">
-            <div className="mb-8 flex flex-col items-center gap-2 text-center md:hidden">
-              <BrandLogo name={brand.name} domain={brand.domain} logo={brand.logo} size="sm" />
-              <p className="text-foreground font-semibold">{intro.title}</p>
+        <main className="shadow-card bg-card flex w-full flex-1 flex-col p-8 md:relative md:z-10 md:-ml-8 md:w-1/2 md:rounded-l-2xl md:p-12 lg:p-16">
+          <div className="flex w-full flex-1 items-start justify-center md:items-center">
+            <div className="w-full max-w-md">
+              <div className="mb-8 flex flex-col items-center gap-2 text-center md:hidden">
+                <BrandLogo
+                  name={brand.name}
+                  domain={brand.domain}
+                  logo={brand.logo}
+                  logoStyle={brand.logoStyle}
+                  size="sm"
+                />
+                <p className="text-foreground font-semibold">{intro.title}</p>
+              </div>
+              {children}
             </div>
-            {children}
           </div>
+          <footer className="mt-10 flex flex-col items-center gap-2 text-center">
+            {/* A coluna esquerda some no celular: lá o aviso legal desce para cá. */}
+            <p className="text-muted-foreground text-xs md:hidden">{copyright}</p>
+            <PresenciaSignature />
+          </footer>
         </main>
       </div>
     </BrandTheme>

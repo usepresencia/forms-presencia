@@ -13,7 +13,11 @@ export interface FormDeps {
   codec: FormSessionCodec;
 }
 
-export type StepOutcome = { kind: 'continue'; token: string } | { kind: 'done' } | { kind: 'closed' };
+export type StepOutcome =
+  | { kind: 'continue'; token: string }
+  // `endingAnswers`: respostas citadas na mensagem da tela final (texto já cortado), vazio se não há.
+  | { kind: 'done'; endingAnswers?: Record<string, string> }
+  | { kind: 'closed' };
 
 export const RESTART_NOTICE = 'Sua sessão expirou ou o formulário foi atualizado. Vamos recomeçar.';
 export const TOO_LONG_MESSAGE = 'Suas respostas ficaram longas demais. Tente resumir esta.';

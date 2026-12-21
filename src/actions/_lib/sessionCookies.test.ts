@@ -3,11 +3,14 @@ import { SessionTooLargeError } from '@/api/domain/form/errors';
 import { MAX_TOKEN_LENGTH } from '@/api/infrastructure/session/FormSessionCodec';
 import {
   chunkCookieNames,
+  clearEndingToken,
   clearSessionToken,
   COOKIE_CHUNK_SIZE,
   MAX_COOKIE_CHUNKS,
+  readEndingToken,
   readSessionToken,
   splitToken,
+  writeEndingToken,
   writeSessionToken,
 } from './sessionCookies';
 
@@ -88,5 +91,22 @@ describe('sessionCookies', () => {
     for (const name of ['fs_diag2026', 'fs_diag2026_1', 'fs_diag2026_2']) {
       expect(store.delete).toHaveBeenCalledWith({ name, path: '/diag2026' });
     }
+  });
+
+  it('cookie da tela final: um só, de 10 minutos, só para /{formId} e fora do alcance do JavaScript', () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    const store = fakeStore();
+    writeEndingToken(store, 'diag2026', 'token');
+    expect(store.set).toHaveBeenCalledWith('fe_diag2026', 'token', {
+      httpOnly: true,
+      secure: true,
+      sameSite: 'lax',
+      path: '/diag2026',
+      maxAge: 600,
+    });
+    expect(readEndingToken(store, 'diag2026')).toBe('token');
+    clearEndingToken(store, 'diag2026');
+    expect(readEndingToken(store, 'diag2026')).toBeUndefined();
+    expect(store.delete).toHaveBeenCalledWith({ name: 'fe_diag2026', path: '/diag2026' });
   });
 });
