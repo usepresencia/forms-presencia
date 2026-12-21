@@ -25,6 +25,10 @@ Ativar um domínio novo (o DNS do cliente já deve apontar para a VPS):
 1. Cadastrar a marca em `form_brands` (uma vez por tenant) e o domínio em `/forms/dominios`.
 2. No `docker-compose` de `/srv/presencia`, incluir o host na regra do roteador: ``Host(`forms.presencia.com.br`) || Host(`forms.cliente.com.br`)``. O Traefik emite o certificado do novo host.
 
+## PDF na tela final
+
+Quando o formulário tem um PDF (`ending.download`, enviado pelo editor do `web-admin-console` ao Cloudinary), a tela final mostra o botão de download (`fl_attachment`, o navegador baixa em vez de abrir) e o redirecionamento deixa de ser automático: `redirectUrl` vira o link "Continuar". Só vale PDF do Cloudinary na pasta `presencia/forms/{tenant}/`; qualquer outra URL no documento é ignorada e o formulário segue funcionando sem o botão.
+
 ## Deploy (depois da integração com a api-presencia)
 
 O Traefik da VPS cuida de TLS, roteamento e limite por IP. Serviço no `docker-compose` de `/srv/presencia`

@@ -10,6 +10,7 @@ import { FormShell } from '@/lib/_components/FormShell';
 import { requestOrigin } from '@/lib/_utils/requestOrigin';
 import { buildFormMetadata } from '../_utils/formMetadata';
 import { AutoRedirect } from './_components/AutoRedirect';
+import { DownloadActions } from './_components/DownloadActions';
 import { RestartButton } from './_components/RestartButton';
 import { publicHost } from '@/lib/_utils/publicHost';
 
@@ -53,7 +54,11 @@ export default async function ThankYouPage({ params }: { params: Params }) {
         <div className="text-center">
           <h2 className="text-foreground text-2xl font-semibold">{data.ending.title}</h2>
           {data.ending.description ? <p className="text-muted-foreground mt-2">{data.ending.description}</p> : null}
-          {data.ending.redirectUrl ? <AutoRedirect url={data.ending.redirectUrl} /> : null}
+          {data.ending.download ? (
+            <DownloadActions download={data.ending.download} redirectUrl={data.ending.redirectUrl} />
+          ) : data.ending.redirectUrl ? (
+            <AutoRedirect url={data.ending.redirectUrl} />
+          ) : null}
           <RestartButton formId={formId} variant="text" />
         </div>
       </div>

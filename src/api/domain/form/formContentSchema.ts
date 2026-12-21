@@ -1,7 +1,8 @@
 import 'server-only';
 import { z } from 'zod';
+import { isFormPdfUrl } from './downloadUrl';
 
-const FORM_LIMITS = { questions: 50, options: 20, title: 200, text: 500, label: 120 } as const;
+const FORM_LIMITS = { questions: 50, options: 20, title: 200, text: 500, label: 120, download: 40 } as const;
 
 const INPUT_FORMATS = ['short_text', 'long_text', 'email', 'phone', 'cpf', 'cnpj', 'number', 'date'] as const;
 const CONTACT_FIELDS = ['name', 'email', 'phone'] as const;
@@ -31,6 +32,15 @@ const optionalHttpsUrl = z
   .optional()
   .transform((value) => value || undefined)
   .refine((value) => value === undefined || /^https:\/\//i.test(value), 'Use um link que comece com https://.');
+
+// Um PDF fora do formato some da tela final em vez de derrubar o formulário inteiro.
+const downloadSchema = z
+  .object({
+    url: z.string().trim().refine(isFormPdfUrl, 'PDF inválido.'),
+    label: requiredText(FORM_LIMITS.download, 'Preencha o texto do botão de download.'),
+  })
+  .optional()
+  .catch(undefined);
 
 const optionSchema = z.object({
   id: z.string().regex(OPTION_ID_PATTERN, 'Id de opção inválido.'),
@@ -90,6 +100,7 @@ export const formContentSchema = z
       title: requiredText(FORM_LIMITS.title, 'Preencha o título da tela final.'),
       description: optionalText(FORM_LIMITS.text),
       redirectUrl: optionalHttpsUrl,
+      download: downloadSchema,
     }),
   })
   .superRefine((content, ctx) => {

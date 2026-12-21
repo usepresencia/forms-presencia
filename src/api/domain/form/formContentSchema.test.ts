@@ -65,6 +65,32 @@ describe('formContentSchema', () => {
     for (const form of mockForms) expect(form.version, form.id).toBe(2);
   });
 
+  describe('PDF da tela final', () => {
+    const pdf = 'https://res.cloudinary.com/presencia/image/upload/v1/presencia/forms/tenant-soila/guia.pdf';
+    const withDownload = (download: unknown) =>
+      formContentSchema.parse(content({ ending: { title: 'Fim', download } }));
+
+    it('aceita PDF do Cloudinary com o texto do botão', () => {
+      expect(withDownload({ url: pdf, label: ' Baixar guia ' }).ending.download).toEqual({
+        url: pdf,
+        label: 'Baixar guia',
+      });
+    });
+
+    it('sem download o campo não existe', () => {
+      expect(withDownload(undefined).ending.download).toBeUndefined();
+    });
+
+    it.each([
+      ['url de outro site', { url: 'https://evil.com/a.pdf', label: 'Baixar' }],
+      ['sem texto do botão', { url: pdf, label: '  ' }],
+      ['texto longo demais', { url: pdf, label: 'x'.repeat(41) }],
+      ['formato inesperado', 'guia.pdf'],
+    ])('%s: o PDF some, mas o formulário continua válido', (_nome, download) => {
+      expect(withDownload(download).ending.download).toBeUndefined();
+    });
+  });
+
   it('campos opcionais vazios somem do resultado', () => {
     const parsed = formContentSchema.parse(
       content({

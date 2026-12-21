@@ -207,7 +207,15 @@ export const mockForms: Form[] = [
       },
       lgpd,
     ],
-    ending: { title: 'Recebemos o seu contato', description: 'Em breve nossa equipe fala com você.' },
+    ending: {
+      title: 'Recebemos o seu contato',
+      description: 'Em breve nossa equipe fala com você.',
+      redirectUrl: 'https://soila.com',
+      download: {
+        url: 'https://res.cloudinary.com/presencia/image/upload/v1/presencia/forms/tenant-soila/guia-soila.pdf',
+        label: 'Baixar o guia',
+      },
+    },
   },
 ];
 
